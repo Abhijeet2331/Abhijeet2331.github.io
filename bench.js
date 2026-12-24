@@ -19,7 +19,7 @@ const stages = {
     ${landmarks.map(([x,y])=>`<line class="gap" x1="${x}" y1="${y}" stroke="#f1f4f5" stroke-width="1.5" stroke-dasharray="2 3"/>`).join('')}
     <g class="moving" stroke="#ef5a48" stroke-width="2.2" fill="#ef5a4814">
       <polygon stroke-dasharray="7 5" points="${landmarks.join(' ')}"/>
-      ${landmarks.map(([x,y])=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#0b0c0d"/>`).join('')}</g></g>
+      ${landmarks.map(([x,y])=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#080b11"/>`).join('')}</g></g>
     <g class="plot-label"><text x="14" y="20" fill="#c9d1d6">○ Fixed</text><text x="386" y="20" text-anchor="end" fill="#ef5a48">□ Moving</text></g></svg>`,
   controls:[['Horizontal',-64,64,44,' units'],['Vertical',-34,34,-22,' units'],['Rotation',-30,30,19,'°']],
   presets:[['Center',0,0,null],['Remove rotation',null,null,0]],

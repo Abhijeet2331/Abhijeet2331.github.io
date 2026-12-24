@@ -1,5 +1,5 @@
 /* The same instrument panel fits a lab drawer or an expanded work entry. */
-.bench{--bench-coral:#f1f4f5;--bench-rule:#ffffff2b;--bench-white:#f1f4f5;line-height:1.4;font:400 16px/1.4 Geist,system-ui,sans-serif;background:#0b0c0d;color:var(--bench-white);padding:clamp(14px,2.4vw,28px);border:1px solid var(--bench-rule);border-radius:6px;margin:22px 0;text-align:left;min-width:0;container-type:inline-size;color-scheme:dark}
+.bench{--bench-coral:#f1f4f5;--bench-rule:#ffffff2b;--bench-white:#f1f4f5;line-height:1.4;font:400 16px/1.4 Geist,system-ui,sans-serif;background:#080b11;color:var(--bench-white);padding:clamp(14px,2.4vw,28px);border:1px solid var(--bench-rule);border-radius:6px;margin:22px 0;text-align:left;min-width:0;container-type:inline-size;color-scheme:dark}
 .bench *{box-sizing:border-box;min-width:0}
 .bench .bench-head,.bench .presets,.bench .sort-key,.station-row>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .bench .bench-head>span{color:var(--bench-coral);font:400 14px/1.4 Geist,sans-serif;letter-spacing:0}
@@ -8,7 +8,7 @@
 .bench button{font:500 14px/1.2 Geist,system-ui,sans-serif}
 .bench button.reset-view{border:none;padding-inline:8px;white-space:nowrap}
 .bench :is(button,input):focus-visible{outline:3px solid #ef5a48;outline-offset:3px}
-.bench button:active,.bench button[aria-pressed=true]{background:var(--bench-coral);border-color:var(--bench-coral);color:#0b0c0d}
+.bench button:active,.bench button[aria-pressed=true]{background:var(--bench-coral);border-color:var(--bench-coral);color:#080b11}
 @media (hover:hover){.bench button:hover{border-color:var(--bench-coral)}}
 .bench .presets,.bench .sort-key{justify-content:flex-start;flex-wrap:wrap}
 .bench .presets{margin-top:10px}

@@ -29,7 +29,7 @@ h1 em{font-weight:400;color:var(--accent)}
 .categories button:after{position:absolute;content:'';height:3px;inset:auto 0 -1.5px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
 .categories button[aria-pressed=true]:after,.categories button:hover:after{transform:scaleX(1)}
 #count,.row-id,.category{font-size:13px;letter-spacing:0;color:#705c4e}
-.row-id,#count{font:13px ui-monospace,Menlo,monospace}
+.row-id,#count{font-size:14px}
 details{border-bottom:1px solid var(--rule);scroll-margin-top:15px}
 summary{display:grid;grid-template-columns:clamp(116px,14vw,166px) 1fr auto;align-items:center;gap:clamp(18px,2.8vw,44px);padding:25px 0;list-style:none;min-height:125px}
 summary::-webkit-details-marker{display:none}
