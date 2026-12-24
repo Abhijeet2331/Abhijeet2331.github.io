@@ -65,9 +65,9 @@ function draw(T,dt,u,z){
  stage.quad('bg',[W/2,H/2],[W/2,H/2],0,null,{uTop:top,uBot:bot,uGlow:glo,uG:[C[0]/W,C[1]/H],uAsp:W/H})
  const cx=C[0],cy=C[1]
  /* fly into the brain on the operating room monitor */
- const brainW=86,kEnd=S*1.86/brainW,k0=phone?H*(H<720?.52:.6)/941:Math.max(W/1672,H/941),e=calm?0:z*z*(3-2*z)*.35+z*.65,K=k0*Math.pow(kEnd/k0,e),pt=sm(.12,1,z)
- const f0=phone?[W*.74,H-(941-262)*k0]:[W*.5+491*k0+W*.045,(H-941*k0)/2+262*k0]
- let fx=mix(f0[0],cx,pt),fy=mix(f0[1],cy,pt);if(e<.6){fx=clamp(fx,W-345*K,Math.max(1327*K,phone?0:f0[0]));if(!phone)fy=clamp(fy,H-679*K,262*K)}
+ const brainW=86,kEnd=S*1.86/brainW,k0=phone?H*(H<720?.52:.6)/941:Math.max((W*.572+12)/836,H/941),e=calm?0:z*z*(3-2*z)*.35+z*.65,K=k0*Math.pow(kEnd/k0,e),pt=sm(.12,1,z)
+ const f0=phone?[W*.74,H-(941-262)*k0]:[W*.5+491*k0+W*.072,(H-941*k0)/2+262*k0]
+ let fx=mix(f0[0],cx,pt),fy=mix(f0[1],cy,pt);if(e<.6){fx=clamp(fx,W-345*K,1327*K-(phone?0:2));if(!phone)fy=clamp(fy,H-679*K,262*K)}
  const ha=1-sm(.66,.95,z)
  if(ha>0){const drift=calm?0:1;stage.quad('house',[fx+(836-1327)*K-mx*7*drift*(1-z),fy+(470.5-262)*K-my*5*drift*(1-z)],[836*K*1.012,470.5*K*1.012],0,'house',{uA:ha,uFade:phone?1-sm(0,.35,z):0,uWash:phone?0:1-sm(.1,.4,z)})}
  /* brain: registration, then fibers */
