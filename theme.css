@@ -1,20 +1,25 @@
-/* shared look for the inner pages */
-:root{font-family:"Funnel Sans",system-ui,sans-serif;--paper:#fbead2;--accent:#a03a24;background:#fbead2;color:#2c1420}
-body{background:#fbead2;font-family:"Funnel Sans",system-ui,sans-serif}
-h1,h2,.project-title{font-family:"Funnel Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.035em}
-h1 em{font-style:normal;font-weight:700}
-/* the plain-language article was light text on black */
-.notes,.notes main,.notes header,.notes footer{background:#fbead2;color:#2c1420}
-.notes h1,.notes h2,.notes a,.notes strong,.notes header a{color:#2c1420}
-.notes p,.notes figcaption,.notes li{color:#4a303c}
-.notes small{color:#a03a24}.notes main a{color:#8d2f1b;text-decoration:underline;text-underline-offset:4px}
-.notes section{border-color:#2c142033}
-.notes figure img{border-radius:22px}
-/* serif numbers from the old design */
-td b,#number,.conclusion p:first-child{font-family:"Funnel Display",system-ui,sans-serif;font-weight:600}
-.routes a,.routes a:hover{color:#fbead2}
-.bench h3,dialog article .bench h3{font-family:"Funnel Display",system-ui,sans-serif;font-weight:600}
-.bench,.bench button{font-family:"Funnel Sans",system-ui,sans-serif}
-.notes figure img{height:auto}
-
-.extended .art{margin:0}.extended .art img{width:100%;height:auto;border-radius:18px;display:block}.extended .art figcaption{font-size:14px;margin-top:10px}
+/* shared look for the inner pages: same black, white, grey and red as the home page */
+:root{font-family:Geist,system-ui,sans-serif;--paper:#f3f4f4;--accent:#c5321f;--rule:#d5d9db;background:#f3f4f4;color:#111315}
+body{background:#f3f4f4;font-family:Geist,system-ui,sans-serif;max-width:none;padding-inline:max(clamp(20px,5vw,72px),calc(50vw - 640px))}
+h1,h2,.project-title,.notes>h3,.bench h3{font-family:Geist,system-ui,sans-serif;font-weight:500;letter-spacing:-.035em}
+.brand,.brand:hover,header a:hover{text-decoration:none}.brand{font-weight:600;font-size:16px;letter-spacing:-.015em}
+header{padding:calc(6px + env(safe-area-inset-top)) 0 6px;border-bottom:1px solid var(--rule)}
+.email,.routes a{background:#111315;color:#fff;border-radius:6px}.email{padding:7px 16px}.email:hover,.routes a:hover{background:#c5321f!important}
+.head{margin:clamp(40px,6vw,76px) 0 clamp(28px,4vw,48px)}h1{font-size:clamp(42px,5.4vw,76px);line-height:1.02}h1 em{font-style:normal;font-weight:500;color:inherit}
+.role{color:#565d62}.role:before{display:none}.head p,.summary-line,.notes>p,.category,.categories button,#count,figcaption{color:#565d62}.notes>p{color:#33383b}
+.toolbar{border-color:#111315}.categories button[aria-pressed=true]{color:#111315}.categories button:after{background:#111315}
+details,summary{border-color:var(--rule)}.project-title,details[open] .project-title{color:#111315}
+.action i{border-color:#a3abb0}details[open] .action i{background:#111315;border-color:#111315}
+.permalink,footer a{color:#111315}
+.thumb{background:#0b0c0d}.thumb.num{background:#e4e7e8;color:#111315;display:flex;align-items:center;justify-content:center;font-size:clamp(19px,2.5vw,34px);font-weight:500;letter-spacing:-.05em;white-space:nowrap}.thumb.num svg{position:static;width:56%;height:auto}
+#brace .thumb{background:#fff}#brace .thumb img{width:100%;object-fit:contain;padding:6px;object-position:50%;filter:grayscale(1)}#quality .thumb{background:#e4e7e8}#capacity .thumb img{width:100%;height:100%;top:0}
+#zone-mode .thumb img,#teardown .thumb img{object-position:50% 0}
+.brace-figure{background:#fff}.brace-figure img{filter:grayscale(1)}.one .extended{display:block;max-width:780px}
+.real,.brace-figure,.screens img{border-radius:6px}
+footer h2{font-size:clamp(34px,4.4vw,60px)}
+/* the written guide */
+body.notes{width:auto;margin:0;background:#f3f4f4;color:#111315;font:17px/1.6 Geist,system-ui,sans-serif}
+body.notes :is(h1,h2,a,strong,header a){color:#111315}body.notes :is(p,li){color:#33383b}body.notes :is(small,figcaption){color:#565d62}
+body.notes h1{font-size:clamp(38px,5.6vw,76px);max-width:14em}body.notes h2{font-size:clamp(27px,3vw,42px)}
+body.notes :is(section,header,footer){border-color:var(--rule)}body.notes figure img{background:#000;border-radius:6px!important;height:auto;max-height:440px;object-fit:contain;border-radius:0}body.notes figcaption{background:#f3f4f4;margin:0;padding:10px 0 0;font-size:14px}
+body.notes main a:hover{color:#c5321f}

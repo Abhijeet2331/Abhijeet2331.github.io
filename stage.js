@@ -4,39 +4,27 @@ void main(){v=a;vec2 p=(a*2.-1.)*uH;float c=cos(uR),s=sin(uR);p=vec2(p.x*c-p.y*s
 gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0.,1.);}`
 const P='precision highp float;'
 const FS={
-bg:P+`varying vec2 v;uniform vec3 uTop,uBot,uGlow;uniform vec2 uG;uniform float uAsp;
-float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
-void main(){vec3 c=mix(uTop,uBot,smoothstep(0.,1.,v.y));vec2 d=v-uG;d.x*=uAsp;
-c+=uGlow*exp(-dot(d,d)*5.);c+=(h(gl_FragCoord.xy*.01)-.5)*.012;gl_FragColor=vec4(c,1.);}`,
-/* flat paintings with a depth map: near things slide further than far ones, the .5 plane never moves */
-house:P+`varying vec2 v;uniform sampler2D uT,uD;uniform vec2 uM;uniform float uA,uFade,uWash;
-void main(){float d=texture2D(uD,v).r-.5;vec3 c=texture2D(uT,v+uM*d).rgb;c=mix(c,mix(vec3(.965,.66,.56),vec3(1.,.80,.57),v.y),uWash*(1.-smoothstep(.16,.44,v.x))*.8);float a=uA*mix(1.,smoothstep(0.,.2,v.y),uFade);gl_FragColor=vec4(c*a,a);}`,
-room:P+`varying vec2 v;uniform sampler2D uT,uD;uniform vec2 uM;uniform vec3 uFloor;uniform vec4 uSpot;uniform float uA,uLit,uFade,uScan;
-void main(){float d=texture2D(uD,v).r-.5;vec3 c=texture2D(uT,v+uM*d).rgb;float l=dot(c,vec3(.3,.59,.11));
-c*=mix(vec3(.30,.30,.46)+l*.5,vec3(1.),uLit);
-vec2 q=(v-uSpot.xy)/uSpot.zw;c+=exp(-pow((v.x+v.y*.35-uScan)*24.,2.))*(1.-smoothstep(.7,1.,length(q)))*l*vec3(.75,.66,.5);
-c=mix(c,uFloor,smoothstep(.80,.985,v.y)*uFade);gl_FragColor=vec4(c*uA,uA);}`,
-sprite:P+`varying vec2 v;uniform sampler2D uT;uniform float uA,uDim;void main(){vec4 t=texture2D(uT,v);float a=t.a*uA;gl_FragColor=vec4(t.rgb*uDim*a,a);}`,
 anat:P+`varying vec2 v;uniform sampler2D uT;uniform vec4 uUV;uniform vec2 uM;uniform vec3 uLo,uHi;uniform float uA,uScan,uGhost;
 float L(vec2 p){return texture2D(uT,uUV.xy+clamp(p,.003,.997)*uUV.zw).r;}
 void main(){float l=L(v);vec2 q=v-uM*(l-.4)*.05;l=L(q);
 float e=smoothstep(.03,.45,l);vec3 c=mix(uLo,uHi,smoothstep(.1,.85,l));
 float b=exp(-pow((v.y-uScan)*22.,2.));c+=uHi*b*.8;
 float a=(uGhost>.5?smoothstep(.12,.6,l)*.75:e*.95+b*e*.3)*uA;gl_FragColor=vec4(c*a,a);}`,
-arm:P+`varying vec2 v;uniform sampler2D uT;uniform float uC1,uA,uPulse;
-void main(){vec2 E=vec2(.335,.47),D=vec2(.777,.629);vec2 p=(v-.5)*1.3+.5;
-float w=smoothstep(-.05,.17,dot(p-E,D));float th=.30*uC1*w;float c=cos(th),s=sin(th);
-vec2 q=p-E;q=vec2(q.x*c-q.y*s,q.x*s+q.y*c)+E;
-vec2 B=vec2(.235,.295),d=q-B;vec2 r=vec2(dot(d,vec2(.5,.866)),dot(d,vec2(-.866,.5)));
-float g=exp(-(r.x*r.x/.016+r.y*r.y/.0075));q=B+d*(1.-.30*uC1*g);
-vec2 F=vec2(.43,.545),f=q-F;float g2=exp(-dot(f,f)/.009);q=F+f*(1.-.14*uC1*g2);
+/* the whole elbow bends: every point turns about the joint, and the skin between the two bones closes on the inside and stretches on the outside.
+   uC 0 is a straight arm, 1 a full curl. The picture is mirrored so the shoulder comes in from the right edge. */
+arm:P+`varying vec2 v;uniform sampler2D uT;uniform float uC1,uA,uPulse;const float TAU=6.2831853;
+vec2 belly(vec2 q,vec2 B,vec2 ax,float l,float w,float kl,float kw,float sh,out float g){vec2 d=q-B;float p=dot(d,ax),n=dot(d,vec2(-ax.y,ax.x));g=exp(-(p*p/l+n*n/w));p=p*(1.-kl*g)+sh*g;n*=1.-kw*g;return B+p*ax+n*vec2(-ax.y,ax.x);}
+void main(){vec2 p=vec2(1.05-1.1*v.x,-.35+1.35*v.y),E=vec2(.335,.475),d=p-E;float r=length(d),R=.42,U=-2.1159,F=2.7728,th=1.72*uC1,G=F-th,s=mod(atan(d.y,d.x)-U,TAU),a;
+if(s<R)a=s;else if(s<G-R)a=R+(s-R)*(F-2.*R)/(G-2.*R);else if(s<G+R)a=s+th;else if(s<TAU-R)a=F+R+(s-G-R)*(TAU-2.*R-F)/(TAU-2.*R-G);else a=s;
+a+=U;vec2 q=E+r*vec2(cos(a),sin(a));float g,g2;
+q=belly(q,vec2(.235,.295),vec2(.52,.854),.017,.010,-.12*uC1,.34*uC1,.02*uC1,g);q=belly(q,vec2(.44,.55),vec2(.791,.612),.016,.006,0.,.2*uC1,0.,g2);
+vec2 h=vec2(.722,.692);float k=dot(q-vec2(.735,.80),h);if(k>0.)q+=h*k*.75*uC1*clamp(k/.05,0.,1.);
 if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)discard;
-vec3 t=texture2D(uT,q).rgb;float l=max(t.r,max(t.g,t.b));float a=smoothstep(.05,.3,l);
-a*=smoothstep(0.,.13,p.x)*smoothstep(0.,.10,p.y);
-float al=dot(q-vec2(.1,.1),normalize(vec2(.7,.75)));
-float ps=exp(-pow((al-uPulse)*13.,2.));
-t+=vec3(1.,.42,.16)*uC1*l*(g*.75+g2*.4);t+=vec3(.35,1.,.86)*ps*l*.9;
-a*=uA;gl_FragColor=vec4(t*a,a);}`,
+vec3 t=texture2D(uT,q).rgb;float l=dot(t,vec3(.3,.59,.11)),m=max(t.r,max(t.g,t.b));float al=smoothstep(.05,.3,m);
+t=mix(t,l*vec3(.95,1.,1.04)*.85,clamp((t.b-t.r)*3.,0.,1.));
+t+=vec3(1.,.24,.12)*uC1*l*(g*.42+g2*.22);
+float w=dot(q-vec2(.1,.1),vec2(.68,.73));t+=vec3(1.,.75,.68)*exp(-pow((w-uPulse)*14.,2.))*l*.8;
+al*=uA;gl_FragColor=vec4(t*al,al);}`,
 screw:P+`varying vec2 v;uniform float uSpin,uA;uniform vec3 uCol;
 void main(){float x=v.x*2.-1.,y=v.y;float th=abs(fract(y*17.+x*.42-uSpin)-.5)*2.;
 float r=y<.13?.96:.50+.2*th;if(y>.8)r*=1.-smoothstep(.8,1.,y);if(y<.02)r*=.85;
@@ -78,10 +66,13 @@ export function createStage(canvas,srcs){
  const quad=buf(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1])),fb=fibers(),fv=buf(gl.ARRAY_BUFFER,fb.V),fi=buf(gl.ELEMENT_ARRAY_BUFFER,fb.I),MAX=160,bd=new Float32Array(MAX*6*8),bv=buf(gl.ARRAY_BUFFER,bd.byteLength,gl.DYNAMIC_DRAW)
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
  const tex={},ready={};{const t=tex.flat=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)}let W=1,H=1,on=[]
- const load=async(k,src=srcs[k])=>{const im=new Image;im.src=src;await im.decode();gl.activeTexture(gl.TEXTURE0);if(tex[k])gl.deleteTexture(tex[k]);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);const f=k==='implant'?gl.RGBA:gl.RGB;gl.texImage2D(gl.TEXTURE_2D,0,f,f,gl.UNSIGNED_BYTE,im);for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);tex[k]=t;ready[k]=[im.naturalWidth,im.naturalHeight]}
+ /* decode() can refuse a good picture when the browser is busy, so wait for it to load, and fetch once more if that fails too */
+ const picture=(src,again=true)=>new Promise((ok,no)=>{const im=new Image,got=()=>(im.decode?im.decode():Promise.resolve()).then(()=>ok(im),()=>ok(im));im.onload=got;im.onerror=()=>again?setTimeout(()=>picture(src,false).then(ok,no),800):no(new Error('no picture '+src));im.src=src})
+ const load=async(k,src=srcs[k])=>{const im=await picture(src);gl.activeTexture(gl.TEXTURE0);if(tex[k])gl.deleteTexture(tex[k]);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);const f=gl.RGB;gl.texImage2D(gl.TEXTURE_2D,0,f,f,gl.UNSIGNED_BYTE,im);for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);tex[k]=t;ready[k]=[im.naturalWidth,im.naturalHeight]}
  const attrs=l=>{on.forEach(i=>gl.disableVertexAttribArray(i));on=[];for(const[i,n,s,o]of l){if(i<0||i==null)continue;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,s,o);on.push(i)}}
  const set=(U,o)=>{for(const k in o){const u=U[k],x=o[k];if(!u)continue;typeof x==='number'?gl.uniform1f(u,x):x.length===2?gl.uniform2fv(u,x):x.length===3?gl.uniform3fv(u,x):gl.uniform4fv(u,x)}}
  return{gl,load,ready,
+  clear(c){gl.clearColor(c[0],c[1],c[2],1);gl.clear(gl.COLOR_BUFFER_BIT)},
   clip(x,y,w,h){if(x==null)return gl.disable(gl.SCISSOR_TEST);const d=canvas.width/W;gl.enable(gl.SCISSOR_TEST);gl.scissor(Math.round(x*d),Math.round((H-y-h)*d),Math.max(0,Math.round(w*d)),Math.max(0,Math.round(h*d)))},
   size(w,h,d){W=w;H=h;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);gl.viewport(0,0,canvas.width,canvas.height)},
   quad(k,c,half,rot,t,u){const{p,U,A}=Q[k];if(t&&!tex[t])return;gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,quad);attrs([[A.a,2,8,0]]);if(t){if(U.uD){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[t+'-d']||tex.flat);gl.activeTexture(gl.TEXTURE0)}gl.bindTexture(gl.TEXTURE_2D,tex[t])}set(U,{uC:c,uH:half,uR:rot,uRes:[W,H],...u});gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},

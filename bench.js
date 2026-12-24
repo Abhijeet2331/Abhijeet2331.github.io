@@ -10,17 +10,17 @@ const grid = (width,height,space=20)=>{
 const stages = {
  registration:{
   tag:'Geometry',name:'Can you match all three points?',
-  ask:'The blue points stay fixed. Move the orange frame, then turn it until both sets of marks agree.',
+  ask:'The white points stay fixed. Move the red frame, then turn it until both sets of marks agree.',
   surface:`<svg class="plate" viewBox="0 0 400 278" role="img" aria-label="Two triangular frames with a line joining each corresponding pair">
     ${grid(400,278)}<g transform="translate(200 138)">
-    <path d="M-180 0H180 M0 -122V122" stroke="#c6d5e1" opacity=".34" stroke-dasharray="2 6"/>
-    <g stroke="#68daef" stroke-width="2" fill="#68daef14"><polygon points="${landmarks.join(' ')}"/>
-    ${landmarks.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#13232e"/><circle cx="${x}" cy="${y}" r="2.5" fill="#68daef"/>`).join('')}</g>
-    ${landmarks.map(([x,y])=>`<line class="gap" x1="${x}" y1="${y}" stroke="#fff6e4" stroke-width="1.5" stroke-dasharray="2 3"/>`).join('')}
-    <g class="moving" stroke="#ffad73" stroke-width="2.2" fill="#ffad7314">
+    <path d="M-180 0H180 M0 -122V122" stroke="#c9d1d6" opacity=".34" stroke-dasharray="2 6"/>
+    <g stroke="#c9d1d6" stroke-width="2" fill="#c9d1d614"><polygon points="${landmarks.join(' ')}"/>
+    ${landmarks.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#14171a"/><circle cx="${x}" cy="${y}" r="2.5" fill="#c9d1d6"/>`).join('')}</g>
+    ${landmarks.map(([x,y])=>`<line class="gap" x1="${x}" y1="${y}" stroke="#f1f4f5" stroke-width="1.5" stroke-dasharray="2 3"/>`).join('')}
+    <g class="moving" stroke="#ef5a48" stroke-width="2.2" fill="#ef5a4814">
       <polygon stroke-dasharray="7 5" points="${landmarks.join(' ')}"/>
-      ${landmarks.map(([x,y])=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#271b19"/>`).join('')}</g></g>
-    <g class="plot-label"><text x="14" y="20" fill="#68daef">○ Fixed</text><text x="386" y="20" text-anchor="end" fill="#ffad73">□ Moving</text></g></svg>`,
+      ${landmarks.map(([x,y])=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#0b0c0d"/>`).join('')}</g></g>
+    <g class="plot-label"><text x="14" y="20" fill="#c9d1d6">○ Fixed</text><text x="386" y="20" text-anchor="end" fill="#ef5a48">□ Moving</text></g></svg>`,
   controls:[['Horizontal',-64,64,44,' units'],['Vertical',-34,34,-22,' units'],['Rotation',-30,30,19,'°']],
   presets:[['Center',0,0,null],['Remove rotation',null,null,0]],
   explain:'The root mean square (RMS) gap combines three distances into one number. These are drawing units in a flat model. No scan or patient data is involved.',
@@ -38,10 +38,10 @@ const stages = {
   ask:'The input has three bursts. Increase the averaging window and watch the short middle burst get harder to distinguish.',
   surface:`<svg class="plate" viewBox="0 0 400 252" role="img" aria-label="Synthetic signal and a rolling root mean square trace for the same second">
   ${grid(400,252)}
-  <g class="plot-label"><text x="12" y="21" fill="#81def1">Input</text><text x="388" y="21" fill="#c3c9cd" text-anchor="end">1,000 samples</text><text x="12" y="137" fill="#ffb17d">Rolling RMS</text><text x="12" y="240">0</text><text x="200" y="240" text-anchor="middle">0.5 s</text><text x="388" y="240" text-anchor="end">1 s</text></g>
+  <g class="plot-label"><text x="12" y="21" fill="#c9d1d6">Input</text><text x="388" y="21" fill="#c3c9cd" text-anchor="end">1,000 samples</text><text x="12" y="137" fill="#ef5a48">Rolling RMS</text><text x="12" y="240">0</text><text x="200" y="240" text-anchor="middle">0.5 s</text><text x="388" y="240" text-anchor="end">1 s</text></g>
   <rect x="211.28" y="27" width="26.32" height="191" fill="#fff" opacity=".09"/>
-  <path d="M12 68H388M12 218H388" stroke="#ffffff5e"/><path class="raw-signal" fill="none" stroke="#6fd2ed" stroke-width="1.1"/>
-  <path class="rms-signal" fill="none" stroke="#ffb17d" stroke-width="2.2"/></svg>`,
+  <path d="M12 68H388M12 218H388" stroke="#ffffff5e"/><path class="raw-signal" fill="none" stroke="#a3abb0" stroke-width="1.1"/>
+  <path class="rms-signal" fill="none" stroke="#ef5a48" stroke-width="2.2"/></svg>`,
   controls:[['Window',10,250,40,' ms',10],['Signal level',10,100,65,'%'],['Added noise',0,35,12,'%']],
   presets:[['Short window',20,null,null],['Long window',200,null,null]],
   explain:'The lower line is the square root of the average squared amplitude in the trailing window. The shaded burst lasts 70 ms. This signal is generated for the demo and uses relative units.',

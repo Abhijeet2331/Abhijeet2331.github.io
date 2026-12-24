@@ -19,7 +19,7 @@ function ensure(row){
  if(!el||el.dataset.ready||el.dataset.pending)return
  el.dataset.pending='1'
  el.innerHTML='<p role="status">Loading experiment…</p>'
- import('/bench.js?v=11').then(m=>m.mount(el,el.dataset.experiment)).catch(()=>{
+ import('/bench.js?v=12').then(m=>m.mount(el,el.dataset.experiment)).catch(()=>{
    el.innerHTML='<p role="status">The experiment is offline. You can still read the project notes.</p>'
  }).finally(()=>delete el.dataset.pending)
 }
