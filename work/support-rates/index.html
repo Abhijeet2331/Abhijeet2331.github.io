@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Did the training help? A MedTech analytics case | Abhijeet Rekhi</title>
+<meta name="description" content="Abhijeet Rekhi uses a fictional surgical navigation rollout to show how a change in case volume can hide a rising need for support on two teams.">
+<meta name="author" content="Abhijeet Rekhi">
+<meta name="theme-color" content="#f7f4ee">
+<link rel="canonical" href="https://abhijeetrekhi.com/work/support-rates/">
+<link rel="icon" type="image/png" sizes="48x48" href="/rekhi-brain-48.png">
+<link rel="apple-touch-icon" href="/rekhi-touch-180.png">
+<meta property="og:title" content="Did the training help?">
+<meta property="og:description" content="Two teams, 2,000 cases and a misleading headline number. An interactive MedTech analytics case by Abhijeet Rekhi.">
+<meta property="og:url" content="https://abhijeetrekhi.com/work/support-rates/">
+<meta property="og:site_name" content="Abhijeet Rekhi"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article">
+<meta property="og:image" content="https://abhijeetrekhi.com/room.jpg">
+<meta property="og:image:alt" content="Illustration of a biomedical lab">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Did the training help?","description":"A fictional medical device rollout illustrates how a shift in case volume between teams can reverse the trend in support requests.","url":"https://abhijeetrekhi.com/work/support-rates/","mainEntityOfPage":"https://abhijeetrekhi.com/work/support-rates/","datePublished":"2026-12-22","author":{"@type":"Person","@id":"https://abhijeetrekhi.com/#abhijeet","name":"Abhijeet Rekhi","url":"https://abhijeetrekhi.com/"},"image":["https://abhijeetrekhi.com/room.jpg"]}</script>
+<link rel="stylesheet" href="/work/work.css?v=10">
+<link rel="stylesheet" href="case.css?v=1">
+<script defer src="case.js?v=1"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@600;700&family=Funnel+Sans:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/theme.css?v=4"></head>
+<body>
+<header><a href="/" class="brand"><img src="/rekhi-brain-48.png" width="38" height="38" alt="">Abhijeet Rekhi</a>
+<nav aria-label="Portfolio"><a class="lab" href="/work/">Work</a><a class="email" href="mailto:abhijeetrekhi@outlook.com">Email me</a></nav></header>
+<main><article>
+<div class="case-head"><p class="role">MedTech analytics · Fictional case</p>
+<h1>Did the training <em>help?</em></h1>
+<p>Two surgical teams get new training on a navigation system. The share of cases where someone asks for help falls from 17% to 10%. Should the hospital cut back on support?</p>
+</div>
+<div class="essay">
+<div class="case-text">
+<h2>I’d keep support in place.</h2>
+<p>Each team asked for help on a larger share of its own cases after training. The overall rate fell because Team A, which needed less help to begin with, handled a much larger share of cases.</p>
+<table>
+<caption>Cases with a request for support / total cases</caption>
+<thead><tr><th scope="col">Team</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>10 / 200 <b>5%</b></td><td>56 / 800 <b>7%</b></td></tr>
+<tr><th scope="row">B</th><td>160 / 800 <b>20%</b></td><td>44 / 200 <b>22%</b></td></tr>
+<tr><th scope="row">Both</th><td>170 / 1,000 <b>17%</b></td><td>100 / 1,000 <b>10%</b></td></tr>
+</tbody></table>
+<p class="caption">Both teams and all figures are fictional. This example uses no patient or employer records.</p>
+</div>
+<section class="graphic" aria-label="Case mix calculator">
+<h2>Change the case mix.</h2>
+<p>Keep each team’s new rate fixed. What if Team A still handled only 20% of cases?</p>
+<div id="buttons" hidden role="group" aria-label="Share of cases handled by Team A">
+<button data-share="80" aria-pressed="true">After training</button><button data-share="50" aria-pressed="false">Equal split</button><button data-share="20" aria-pressed="false">Earlier mix</button></div>
+<div class="mix-label"><span id="ta">Team A · 80%</span><span id="tb">Team B · 20%</span></div>
+<div class="mix" aria-hidden="true"><i></i></div>
+<div class="slider" hidden><label for="portion">Team A’s share</label><input id="portion" type="range" min="0" max="100" value="80" step="10" aria-valuetext="80 percent"></div>
+<div class="result" aria-live="polite" aria-atomic="true"><div id="number">10%</div><div><strong id="change">7 percentage points lower</strong><div id="total">100 of 1,000 cases</div></div></div>
+<div class="plot" aria-hidden="true"><div>Before</div><div class="bar"><i></i></div><span>17%</span><div id="axis">After</div><div class="bar"><i id="after"></i></div><span id="rate">10%</span></div>
+<p id="explanation">Team A’s larger share hides the increase within each team.</p>
+<noscript>With the earlier mix, 14 cases from A and 176 from B would need support, bringing the rate to 19%.</noscript>
+</section>
+</div>
+<section class="conclusion">
+<h2>What I’d tell the hospital</h2>
+<div><p>“We saw 70 fewer cases with a request for help. I’d be careful about giving the training credit for that change. If the teams had kept their original shares of the work, we’d expect 190 of every 1,000 cases to involve a request for help, up from 170.”</p>
+<p>A request can mean a team spotted a problem early. Before changing coverage, I’d ask what prompted the calls, how long each one took and whether staff were reporting issues the same way. I’d also compare similar procedures within each team.</p>
+<p class="caption">Method · I count each case once, even if it generated several requests. The adjusted rate weights 7% and 22% by each team’s share of cases. This reversal is an example of Simpson’s paradox. The comparison alone cannot establish cause.</p>
+</div></section>
+</article>
+<footer><div><h2>More work</h2><a href="/work/#registration">Surgical navigation</a><a href="/work/#capacity">Implant manufacturing</a></div><div><a href="/">Home</a><a href="/work/">All projects</a></div></footer>
+</main></body></html>

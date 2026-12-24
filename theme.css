@@ -1,0 +1,18 @@
+/* shared look for the inner pages */
+:root{font-family:"Funnel Sans",system-ui,sans-serif;--paper:#fbead2;--accent:#a03a24;background:#fbead2;color:#2c1420}
+body{background:#fbead2;font-family:"Funnel Sans",system-ui,sans-serif}
+h1,h2,.project-title{font-family:"Funnel Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.035em}
+h1 em{font-style:normal;font-weight:700}
+/* the plain-language article was light text on black */
+.notes,.notes main,.notes header,.notes footer{background:#fbead2;color:#2c1420}
+.notes h1,.notes h2,.notes a,.notes strong,.notes header a{color:#2c1420}
+.notes p,.notes figcaption,.notes li{color:#4a303c}
+.notes small{color:#a03a24}.notes main a{color:#8d2f1b;text-decoration:underline;text-underline-offset:4px}
+.notes section{border-color:#2c142033}
+.notes figure img{border-radius:22px}
+/* serif numbers from the old design */
+td b,#number,.conclusion p:first-child{font-family:"Funnel Display",system-ui,sans-serif;font-weight:600}
+.routes a,.routes a:hover{color:#fbead2}
+.bench h3,dialog article .bench h3{font-family:"Funnel Display",system-ui,sans-serif;font-weight:600}
+.bench,.bench button{font-family:"Funnel Sans",system-ui,sans-serif}
+.notes figure img{height:auto}

@@ -1,0 +1,57 @@
+<!doctype html><html style="background:#efe2c8" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Teardown Grocery Scanner | Abhijeet Rekhi</title><meta name="description" content="Abhijeet Rekhi’s grocery app. Take a photo of a barcode and see what’s inside the product."><meta name="author" content="Abhijeet Rekhi"><meta name="theme-color" content="#ffe3bc"><link rel="canonical" href="https://abhijeetrekhi.com/teardown/"><meta property="og:title" content="Teardown Grocery Scanner | Abhijeet Rekhi"><meta property="og:type" content="website"><meta property="og:url" content="https://abhijeetrekhi.com/teardown/"><meta property="og:description" content="Abhijeet Rekhi’s grocery app. Take a photo of a barcode and see what’s inside the product."><meta property="og:image" content="https://abhijeetrekhi.com/apps/1-s2-product.jpg"><meta property="og:image:alt" content="Teardown product comparison screen"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Teardown Grocery Scanner | Abhijeet Rekhi", "url": "https://abhijeetrekhi.com/teardown/", "description": "Abhijeet Rekhi\u2019s grocery app. Take a photo of a barcode and see what\u2019s inside the product.", "author": {"@type": "Person", "@id": "https://abhijeetrekhi.com/#abhijeet", "name": "Abhijeet Rekhi", "url": "https://abhijeetrekhi.com/"}}</script>
+<link rel="shortcut icon" href="/favicon.ico?v=brain4" type="image/x-icon"><link rel="icon" href="/rekhi-brain-48.png" type="image/png" sizes="48x48"><link rel="icon" href="/rekhi-brain-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/rekhi-touch-180.png" sizes="180x180"><meta name="google-site-verification" content="nbu9WE9vE0Xt9lns0LwgZddcGXgTtDPnCj1Vp91u7Xo"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:site_name" content="Abhijeet Rekhi"><meta name="twitter:image" content="https://abhijeetrekhi.com/apps/1-s2-product.jpg"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Abhijeet Rekhi", "url": "https://abhijeetrekhi.com/"}</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@600;700&family=Funnel+Sans:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/journey-v2.css?v=5"></head>
+<body data-start="teardown">
+<canvas id="stage" aria-hidden="true"></canvas>
+<header class="bar"><a class="me" href="/" aria-label="Abhijeet Rekhi, home"><img src="/rekhi-brain-48.png" alt="" width="33" height="33"><span>Abhijeet Rekhi</span></a>
+<nav aria-label="Main"><a href="#brainlab">Brainlab</a><a href="#zone-mode">Apps</a><a href="/work/">Work</a><a href="#contact">Contact</a></nav></header>
+<main>
+<section id="top" class="scene"><div class="open"><p class="name">Abhijeet Rekhi, biomedical engineer</p>
+<h1>I help surgical teams find their way around the brain.</h1>
+<p class="sub">I’m a clinical specialist at Brainlab. Before that I helped cut implant rework at Zimmer Biomet. On my own time I make iPhone apps.</p>
+<a class="cue" href="#brainlab">Scroll to go inside</a></div></section>
+
+<section id="brainlab" class="scene"><div class="pin"><div class="say"><p class="where">Brainlab, clinical specialist</p><h2>First, match the patient to the scan.</h2>
+<p>In neurosurgery and ENT cases, I set up the navigation system, register the patient and check the instruments. If something goes wrong mid-case, I’m the one troubleshooting it.</p><p class="fine">Simulated anatomy. No patient data.</p></div></div></section>
+
+<section id="fibers" class="scene"><div class="pin"><div class="say"><h2>Then the scan becomes a map.</h2>
+<p>Fiber tracking estimates where the brain’s wiring runs. I train operating room teams on navigation, and when the same problem keeps coming up, I take it back to the engineers.</p></div></div></section>
+
+<section id="screws" class="scene"><div class="pin"><div class="say"><p class="where">Spine navigation</p><h2>Every screw gets a planned path.</h2>
+<p>The surgeon makes the clinical decisions. I support the team using the system and troubleshoot it during the case.</p><p class="fine">Simulated planning view. Move across it to steer.</p></div></div></section>
+
+<section id="emg" class="scene"><div class="pin"><div class="say"><p class="where">EMG sleeve, University of Toledo</p><h2>The signal reaches the arm, and it moves.</h2>
+<p>I stitched electrodes into fabric and built a MATLAB display that shows a muscle firing, for use in rehab.</p><p class="fine">Synthetic signal, drawn for this page.</p></div></div></section>
+
+<section id="zone-mode" class="scene"><div class="pin">
+<div class="panel zone"><div class="log"><p class="heard" id="heard" aria-live="polite">Listening…</p><ul class="sets" id="sets" aria-label="Logged sets"></ul></div></div>
+<div class="say"><p class="where">Zone Mode, my workout app</p><h2>Say the set. It’s logged.</h2>
+<p>I got tired of unlocking my phone between sets. Zone Mode works on iPhone, Apple Watch and Ray-Ban Meta glasses.</p>
+<div class="row"><button class="go lime" id="mic" type="button" aria-pressed="false">Talk to it</button><button class="chip" type="button" data-say="RDL 150 for 5">“RDL 150 for 5”</button><button class="chip" type="button" data-say="Make it 160">“Make it 160”</button><button class="chip" type="button" data-say="Undo">“Undo”</button></div>
+<p class="fine"><span id="micnote">Your browser’s speech service turns your voice into text. This page doesn’t save it.</span> <a href="https://apps.apple.com/us/app/zone-mode-voice-workout-log/id6836852223">Get the app</a></p></div></div></section>
+
+<section id="teardown" class="scene ink"><div class="pin">
+<div class="panel scan"><div class="found" id="found" role="region" aria-label="Scan result"></div></div>
+<div class="say"><p class="where">Teardown, my grocery app</p><h2>Snap a barcode. See what’s inside.</h2>
+<p>I built it after too many minutes in the aisle, flipping two boxes over to compare the labels. Grab something from your kitchen and try it.</p>
+<div class="row"><label class="go dark snap">Take a photo<input id="snap" type="file" accept="image/*" capture="environment" aria-label="Take a photo of a barcode"></label><button class="chip" id="sample" type="button">Use a sample</button></div>
+<p class="fine" id="tearstatus" role="status">Your photo stays on your device. Only the barcode number is looked up.</p></div></div></section>
+
+<section id="implants" class="scene"><div class="pin"><div class="say"><p class="where">Zimmer Biomet, manufacturing co-op</p><h2>We cut implant rework by 6%.</h2>
+<p>In Warsaw, Indiana, I traced why femoral implants needed a second pass. In Fair Lawn, New Jersey, I automated the scrap reports.</p>
+<dl class="nums"><div><dt>saved a year by the rework team</dt><dd>$10,000</dd></div><div><dt>more parts of yearly capacity</dt><dd>5,500</dd></div><div><dt>less reporting work each week</dt><dd>15+ hrs</dd></div></dl></div></div></section>
+
+<div class="rest"><section id="about" class="wrap"><div class="about"><img src="/about.webp" width="1086" height="1448" loading="lazy" alt="Abhijeet smiling on a sofa with a dog in his lap">
+<div><h2>Hi, I’m Abhijeet.</h2><p>I grew up in Delhi NCR and moved to Ohio in 2023. I studied bioengineering at the University of Toledo, with a minor in business administration.</p>
+<p>I like the part of engineering where a device leaves the lab and somebody has to use it. I’ve seen it from the factory floor, and now I see it from inside the operating room.</p><p><a href="/biomedical-engineer/">What a biomedical engineer does all day</a></p></div></div>
+<ol class="path"><li><time>2026</time><b>Brainlab</b><p>Clinical specialist in Toledo, supporting neurosurgery and ENT cases.</p></li>
+<li><time>2025</time><b>Zimmer Biomet, Warsaw</b><p>Investigated rework on femoral implants. Finished my bioengineering degree and co-led Toledo’s <a href="https://news.utoledo.edu/index.php/11_03_2025/utoledo-to-host-first-ever-biomedical-ideation-hackathon">first Biomedical Ideation Hackathon</a>.</p></li>
+<li><time>2024</time><b>Zimmer Biomet, Fair Lawn, and Guardian Medical</b><p>Built Power BI scrap reports, and helped validate medical packaging.</p></li>
+<li><time>2021–23</time><b>Thapar Institute, Patiala</b><p>Designed a clubfoot brace with built-in sensors for children aged one to five.</p></li></ol></section>
+<section class="wrap" style="padding-top:0"><h2>More I’ve worked on</h2><ul class="more">
+<li><a href="/work/#brace" style="background-image:url(/brace.webp)"><b>A brace that senses pressure</b><span>A pediatric clubfoot orthotic, from sketch to working prototype</span></a></li>
+<li><a href="/work/support-rates/"><b>Did the training help?</b><span>A short analytics case with a twist, using made-up numbers</span></a></li>
+<li><a href="/work/" style="background-color:#7c2f22"><b>All nine projects</b><span>With the details behind each one</span></a></li></ul></section>
+<section id="contact" class="bye"><div class="wrap"><h2>Let’s talk.</h2><a class="mail" href="mailto:abhijeetrekhi@outlook.com">abhijeetrekhi@outlook.com</a>
+<div class="row"><a href="https://www.linkedin.com/in/abhijeet0807">LinkedIn</a><a href="/work/">All projects</a><a href="#top">Back to the top</a></div></div></section></div>
+</main>
+<script type="module" src="/journey-v2.js?v=9"></script></body></html>

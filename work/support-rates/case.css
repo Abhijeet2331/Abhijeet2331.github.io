@@ -1,0 +1,44 @@
+.case-head{padding:clamp(32px,5.4vw,62px) 0 32px}
+.case-head h1{font-size:clamp(51px,7.4vw,99px);line-height:1.03}
+.case-head>p:last-child{max-width:60ch;font-size:clamp(18px,2vw,24px);line-height:1.42;letter-spacing:-.025em;margin:21px 0 0;text-wrap:pretty}
+.essay,.conclusion{display:grid;grid-template-columns:.96fr 1.04fr;gap:clamp(30px,6%,78px);align-items:start;padding:38px 0 48px;border-top:1px solid var(--rule)}
+.conclusion{padding-top:40px}
+.essay h2,.conclusion h2{font-size:clamp(28px,3.2vw,42px);letter-spacing:-.045em}
+.essay p,.conclusion p{font-size:17px;line-height:1.53;color:#4a413c;letter-spacing:-.016em;margin:16px 0}
+.essay .caption,.conclusion .caption{font-size:14px;color:#655a52;line-height:1.5;letter-spacing:0}
+table{width:100%;border-collapse:collapse;letter-spacing:-.018em;text-align:right;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-size:14px;color:#5c5049;padding:16px 0 9px}
+td b{display:block;color:var(--accent);font:26px/1.3 Georgia,serif}
+th,td{padding:9px 0;border-bottom:1px solid var(--rule);font-weight:400}
+th{font-weight:600;font-size:15px}
+thead th{border-color:#8c796c}
+th:first-child{text-align:left}
+.graphic{background:#282522;color:var(--paper);border-radius:17px;padding:clamp(21px,3vw,38px);min-width:0}
+.graphic p{font-size:16px;line-height:1.46;color:#efe5da}
+.graphic h2{font-size:clamp(29px,3vw,40px)}
+#buttons{display:flex;align-items:stretch;gap:6px;margin-top:19px}
+#buttons button{flex:1;min-height:46px;border-radius:8px;padding:7px 4px;background:transparent;border:1px solid #81776d;font-size:14px;line-height:1.16}
+#buttons button[aria-pressed=true]{background:#fff3e4;color:#201b19}
+#buttons button:focus-visible,.slider input:focus-visible{outline:3px solid #ffd5ad;outline-offset:3px}
+.mix-label,.slider{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:10px}
+.mix-label{margin-top:22px;font-weight:550}
+#ta{color:#ffb083}
+#tb{color:#bcd9d0}
+.mix,.bar{height:13px;background:#bcd9d0;margin:8px 0 0;border-radius:3px;overflow:hidden}
+.mix i,.bar i{display:block;width:var(--a,80%);height:100%;background:#ffb083}
+.slider input{min-width:0;flex:1;margin:0;accent-color:#ffb083;min-height:44px;cursor:pointer}
+.slider{color:#efe7de}
+.result{border-top:1px solid #62564b;display:flex;align-items:center;gap:20px;padding-top:15px;margin-top:10px;line-height:1.34}
+#number{font:clamp(51px,5.5vw,76px)/1.1 Georgia,serif;color:#ffbf9a;letter-spacing:-.055em}
+#total{font-size:14px;color:#d9cec5;margin-top:4px}
+.plot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 15px;align-items:center;font-size:14px;margin:16px 0;font-variant-numeric:tabular-nums}
+.bar{background:#554e47;margin:0;height:9px}
+.bar i{width:68%;background:#fff2e6}
+#after{width:40%;background:#ffb083}
+#explanation{margin-bottom:0;color:#fff5ea}
+.conclusion p:first-child{font:21px/1.42 Georgia,serif;color:var(--accent);margin-top:0}
+footer>div:first-child a{margin-top:13px;display:block;font-size:17px}
+@media(prefers-reduced-motion:no-preference){.mix i,.bar i{transition:width .15s ease-out}}
+@media(max-width:825px){.essay,.conclusion{grid-template-columns:1fr;gap:22px;padding-top:26px;padding-bottom:28px}.case-head{padding-block:25px}.graphic{padding:clamp(17px,5vw,34px)}.essay p,.conclusion p{font-size:16px}.case-text p:last-child{margin-bottom:0}.conclusion p:first-child{font-size:20px}.case-head h1{font-size:clamp(45px,9vw,70px)}}
+@media(max-width:410px){.graphic{padding:17px 14px}.mix-label{font-size:13px}.result{gap:12px}.result strong{font-size:15px}#buttons button{font-size:13px}.plot{gap:9px}#number{font-size:44px}td{font-size:15px}}
+@media print{.graphic{background:white;color:#241c16;padding:0}.graphic p,.graphic #total,#ta,#tb,#number,#explanation{color:#241c16}.slider,#buttons,.mix,.plot,footer{display:none}.essay,.conclusion{grid-template-columns:1fr 1fr;padding-block:14px;gap:20px}.essay p,.conclusion p,.conclusion p:first-child{font-size:13px}.case-head{padding:15px 0}.case-head>p:last-child{font-size:15px}.essay h2,.conclusion h2{font-size:21px}}
