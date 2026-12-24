@@ -1,114 +1,135 @@
-import{createStage}from'/journey-gl.js?v=2'
+import{createStage}from'/journey-gl.js?v=3'
 import{command,readBarcode,encode}from'/journey-demos.js?v=2'
 const $=s=>document.querySelector(s),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)}
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),mix3=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t))
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,canvas=$('#stage'),root=document.documentElement
-const scenes=['top','brainlab','fibers','screws','emg','zone-mode','teardown','implants'].map(id=>document.getElementById(id))
-const SKY=[['#f39a8d','#ffcd90','#000000'],['#05201f','#0e3f39','#0c2f2b'],['#05201f','#0e3f39','#12352f'],['#071d2a','#231a38','#10263a'],['#1f0d1c','#4a1b27','#40160f'],['#0b0f07','#1a220d','#1a2407'],['#f8efde','#ecdabb','#000000'],['#0a2e2b','#13504a','#2b2308']].map(r=>r.map(hex))
-const AQUA=hex('#7fe9d8'),LIME=hex('#c8f54a'),INK=hex('#1d1722'),BRASS=hex('#f0b45c'),CORAL=hex('#ff8f7a'),PALE=hex('#f4fbf6')
-let stage=null;try{stage=createStage(canvas,{house:innerWidth<820?'/media/house-s.webp':'/media/house.webp',anat:'/anatomy.webp',arm:'/media/arm.webp',plates:'/plates.webp'})}catch(e){console.error(e)}
+const ids=['top','brainlab','fibers','screws','emg','implants','zone-mode','teardown'],scenes=ids.map(id=>document.getElementById(id)),bye=$('#contact'),rest=$('.rest')
+/* the rooms, top floor down. Coordinates are pixels in each 1536 x 864 painting */
+const small=innerWidth<820||innerWidth/innerHeight<.9
+const ROOMS=[
+ {k:'or',from:1,to:3,f:[963,355],zoom:[1.01,1.42],pz:[1.06,1.34],cut:[588,1388],rect:[587,156,754,394],floor:'#16302a'},
+ {k:'shop',from:4,to:4,f:[905,372],zoom:[1.01,1.14],pz:[1.02,1.14],cut:[470,1370],rect:[497,555,110,87],floor:'#24120f'},
+ {k:'mill',from:5,to:5,f:[1052,430],zoom:[1.01,1.16],pz:[1.02,1.16],cut:[620,1480],rect:[0,0,0,0],floor:'#0d1a1c'},
+ {k:'gym',from:6,to:6,f:[991,270],zoom:[1.01,1.24],pz:[1,1.03],cut:[560,1420],rect:[668,104,646,316],floor:'#2a120d'},
+ {k:'kitchen',from:7,to:7,f:[963,440],zoom:[1.01,1.12],pz:[1.02,1.42],cut:[560,1400],rect:[832,168,262,557],floor:'#3a1b10'}].map(r=>({...r,floor:hex(r.floor)}))
+const AQUA=hex('#7fe9d8'),LIME=hex('#c8f54a'),INK=hex('#1d1722'),CORAL=hex('#ff8f7a'),PALE=hex('#f4fbf6'),BRASS=['#2a1510','#8a5426','#e8b063','#6b3c1c','#1a0d0c'].map(hex)
+let stage=null;const srcs={house:small?'/media/house-s.webp':'/media/house.webp','house-d':'/media/house-d.webp',night:'/media/house-night.webp',anat:'/anatomy.webp',arm:'/media/arm.webp',implant:'/media/rooms/implant.webp'}
+for(const{k}of ROOMS){srcs[k]='/media/rooms/'+k+(small?'-s':'')+'.webp';srcs[k+'-d']='/media/rooms/'+k+(small?'-ds':'-d')+'.webp'}
+try{stage=createStage(canvas,srcs)}catch(e){console.error(e)}
 if(!stage)document.body.classList.add('no-gl');root.classList.add('js')
 
 /* layout: measured once, not on every scroll */
-let W=0,H=0,C=[0,0],S=1,phone=false,tops=[],outs=[],end=0,dpr=1,cap=2
-/* how far each scene's art hangs below its center, in units of S */
-const says=scenes.map(e=>e.querySelector('.say')),seen=[]
-const REACH=[.96,.96,1.06,1.44,.92,1.06,1.28]
+let W=0,H=0,C=[0,0],phone=false,tops=[],ends=[],byeTop=0,restTop=0,dpr=1,cap=2,low=0
+const says=scenes.map(e=>e.querySelector('.say'))
 function measure(force){
  const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight
  if(force||w!==W||Math.abs(h-H)>130){W=w;H=h;phone=W<820||W/H<.9
-  C=[W*.7,H*.52];S=Math.min(W*.245,H*.385)
-  if(phone){ /* fit the art between the menu and the tallest text, in the height left above Safari's toolbar */
-   const lift=1.05,roof=70,room=scenes.slice(1).map((e,i)=>[e.querySelector('.say').getBoundingClientRect().top-e.querySelector('.pin').getBoundingClientRect().top-12,REACH[i]])
-   S=Math.max(90,Math.min(W*.43,...room.map(([t,r])=>(t-roof)/(lift+r))))
-   const lo=roof+lift*S,hi=Math.min(...room.map(([t,r])=>t-r*S));C=[W/2,(lo+Math.max(lo,hi))/2]}
-  for(const[k,v]of[['--cx',C[0]],['--cy',C[1]],['--s',S]])root.style.setProperty(k,v+'px')
-  dpr=Math.min(devicePixelRatio||1,cap,Math.sqrt(2.6e6/(W*H)));stage?.size(W,H,Math.max(.7,dpr))}
- tops=scenes.map(e=>e.getBoundingClientRect().top+scrollY);outs=scenes.map((e,i)=>says[i]?tops[i]+e.offsetHeight-e.querySelector('.pin').offsetHeight:0);end=$('.rest').getBoundingClientRect().top+scrollY
+  dpr=Math.min(devicePixelRatio||1,cap,Math.sqrt(2.6e6/(W*H)));stage?.size(W,H,Math.max(.7,dpr))
+  /* art fills what the card leaves free: to its right, or on a phone above the tallest card */
+  const at=e=>{const c=e.getBoundingClientRect(),p=e.closest('.pin').getBoundingClientRect();return[c.right,c.top-p.top]}
+  if(phone){low=Math.max(H*.36,Math.min(...says.filter(Boolean).map(e=>at(e)[1])))+26;C=[W/2,(62+low-26)/2]}
+  else{low=H;const right=Math.max(...says.filter(Boolean).map(e=>at(e)[0]));C=[(right+W-46)/2,H*.47]}}
+ tops=scenes.map(e=>e.getBoundingClientRect().top+scrollY);ends=scenes.map((e,i)=>tops[i]+e.offsetHeight-(i?e.querySelector('.pin').offsetHeight:0));byeTop=bye.getBoundingClientRect().top+scrollY;restTop=rest.getBoundingClientRect().top+scrollY
 }
-/* pointer: things lean toward the cursor or finger, then settle into their own motion */
+/* pointer: the room leans with the cursor or finger, then settles into its own slow sway */
 let px=0,py=0,mx=0,my=0,touched=-9
-const aim=e=>{const p=e.touches?e.touches[0]:e;px=clamp((p.clientX-C[0])/(S*1.4),-1,1);py=clamp((p.clientY-C[1])/(S*1.4),-1,1);touched=performance.now()/1000}
+const aim=e=>{const p=e.touches?e.touches[0]:e;px=clamp((p.clientX-W/2)/(W*.5),-1,1);py=clamp((p.clientY-H/2)/(H*.5),-1,1);touched=performance.now()/1000}
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')aim(e)},{passive:true});addEventListener('touchmove',aim,{passive:true})
 /* timed moments: each starts itself when its scene arrives */
 const played={};const play=(k,on,secs,dt)=>{let v=played[k]||0;v=calm?(on?1:0):clamp(v+(on?dt/secs:-dt/.7));return played[k]=v}
-const RND=Array.from({length:240},(_,i)=>{const x=Math.sin(i*91.7)*4375.5;return x-Math.floor(x)})
 const RUNS=(()=>{const c=encode('5901234123457'),r=[];let i=0;while(i<95){let n=1;while(c[i+n]===c[i])n++;if(c[i]==='1')r.push([i+n/2,n]);i+=n}return r})()
-const GONE=[9,27,44,58,73,91],env=new Float32Array(128);let envAt=0,voice=0,scanT=0
-export const state={voice:0,scanning:false}
+const env=new Float32Array(64);let envAt=0,voice=0,scanT=0
+export const state={voice:0,scanning:false,hideBars:0}
 
 /* drop detail only when that really buys speed: a phone in Low Power Mode is held at 30 fps whatever we draw */
-let spent=0,before=0,settled=false
+let spent=0,before=0,settled=false,fullCap=2,frames=0
 function pace(d){if(settled||d>.25)return;spent+=d;if(++frames<90)return;const avg=spent/frames;spent=frames=0
  if(before){if(avg>before*.85){cap=fullCap;settled=true;measure(true)}before=0;return}
  if(avg>.024){if(cap<=1){settled=true;return}before=avg;fullCap=cap;cap=Math.max(1,cap*.7);measure(true)}}
-let fullCap=2
-let edge='';
-let sy=scrollY,last=0,frames=0,scene=-1
+let shown=false,edge='',sy=scrollY,last=0,scene=-1,vel=0
+const coarse=matchMedia('(pointer: coarse)').matches
 function frame(now){requestAnimationFrame(frame)
  const T=now/1000,dt=Math.min(.05,T-last||.016);if(document.hidden){last=T;return}
  if(last)pace(T-last);last=T
- sy=calm||Math.abs(scrollY-sy)>H*2.5?scrollY:sy+(scrollY-sy)*(1-Math.exp(-dt*11))
- if(sy>end+20)return
- /* on a phone the text leaves upward, across the art, so it fades out first */
- says.forEach((e,i)=>{if(!e)return;const o=phone?Math.round((1-sm(.015,.14,(scrollY-outs[i])/H))*50)/50:1;if(seen[i]!==o){seen[i]=o;e.style.opacity=o;e.style.pointerEvents=o<.3?'none':''}})
- const auto=T-touched>1.6,ex=auto?Math.sin(T*.6)*.55:px,ey=auto?Math.sin(T*.43)*.3:py;mx+=((calm?0:ex)-mx)*(1-Math.exp(-dt*5));my+=((calm?0:ey)-my)*(1-Math.exp(-dt*5))
- const u=tops.map((t,i)=>i?sm(.9,.15,(t-sy)/H):1),z=clamp(sy/Math.max(1,(tops[1]-H*.55)))
- let idx=0;u.forEach((v,i)=>{if(v>.5)idx=i});if(idx!==scene){scene=idx;arrive(idx)}
- draw(T,dt,u,z)
+ const was=sy;sy=calm||coarse||Math.abs(scrollY-sy)>H*2.5?scrollY:sy+(scrollY-sy)*(1-Math.exp(-dt*16));vel+=(clamp((sy-was)/H/dt,-3,3)-vel)*(1-Math.exp(-dt*8))
+ const auto=T-touched>1.6,ex=auto?Math.sin(T*.5)*.6:px,ey=auto?Math.sin(T*.37)*.35:py;mx+=((calm?0:ex)-mx)*(1-Math.exp(-dt*4));my+=((calm?0:ey)-my)*(1-Math.exp(-dt*4))
+ let idx=0;tops.forEach((t,i)=>{if(sy>=t-H*.5)idx=i});if(sy>byeTop-H*.5)idx=8;else if(sy>restTop-H*.5)idx=9;if(idx!==scene){scene=idx;arrive(idx)}
+ if(sy>restTop+20){for(const k in panels)hang(k,null,false);if(sy<byeTop-H-20)return}
+ sy>byeTop-H-20?outside(T,sm(.1,.95,(sy-byeTop+H)/H)):draw(T,dt)
+ if(!shown){shown=true;canvas.classList.add('drawn')}
 }
-function draw(T,dt,u,z){
- let top=SKY[0][0],bot=SKY[0][1],glo=SKY[0][2];const dark=sm(.5,.85,z)
- for(let i=1;i<SKY.length;i++){const k=i===1?dark:u[i];top=mix3(top,SKY[i][0],k);bot=mix3(bot,SKY[i][1],k);glo=mix3(glo,SKY[i][2],k)}
- /* Safari paints its own bars with the page color, so keep that in step with the scene */
- const tint=mix3(mix3(mix3(top,bot,.4),hex('#33604b'),sm(.12,.4,z)*(1-dark)),[0,0,0],0).map(v=>Math.round(v*51)*5).join();if(tint!==edge){edge=tint;root.style.backgroundColor='rgb('+tint+')'}
- stage.quad('bg',[W/2,H/2],[W/2,H/2],0,null,{uTop:top,uBot:bot,uGlow:glo,uG:[C[0]/W,C[1]/H],uAsp:W/H})
- const cx=C[0],cy=C[1]
- /* fly into the brain on the operating room monitor */
- const brainW=86,kEnd=S*1.86/brainW,k0=phone?H*(H<720?.52:.6)/941:Math.max((W*.572+12)/836,H/941),e=calm?0:z*z*(3-2*z)*.35+z*.65,K=k0*Math.pow(kEnd/k0,e),pt=sm(.12,1,z)
- const f0=phone?[W*.74,H-(941-262)*k0]:[W*.5+491*k0+W*.072,(H-941*k0)/2+262*k0]
- let fx=mix(f0[0],cx,pt),fy=mix(f0[1],cy,pt);if(e<.6){fx=clamp(fx,W-345*K,1327*K-(phone?0:2));if(!phone)fy=clamp(fy,H-679*K,262*K)}
- const ha=1-sm(.66,.95,z)
- if(ha>0){const drift=calm?0:1;stage.quad('house',[fx+(836-1327)*K-mx*7*drift*(1-z),fy+(470.5-262)*K-my*5*drift*(1-z)],[836*K*1.012,470.5*K*1.012],0,'house',{uA:ha,uFade:phone?1-sm(0,.35,z):0,uWash:phone?0:1-sm(.1,.4,z)})}
- /* brain: registration, then fibers */
- const up=u[3],ba=sm(.6,.92,z)*(1-sm(.45,.95,up)),bs=kEnd?S*Math.pow(K/kEnd,calm?0:1):S,by=fy-up*S*2.5
- const reg=play('reg',z>.93&&u[2]<.5||u[2]>=.5,2.6,dt),re=reg*reg*(3-2*reg),grow=play('grow',u[2]>.55,2.8,dt)
- if(ba>.01){const bx=fx,A={uUV:[0,0,.5,1],uM:[mx,my],uScan:reg>.86&&reg<1?mix(-.2,1.2,(reg-.86)/.14):-1,uGhost:0,uA:ba*mix(1,.62,grow),uLo:hex('#123f42'),uHi:mix3(PALE,hex('#a9d8cf'),grow)}
-  stage.quad('anat',[bx,by],[bs,bs],mx*.03,'anat',A)
-  const g=ba*(1-sm(.9,1,reg));if(g>.01&&bs>S*.7){const o=1-re,gx=bx+o*S*.62,gy=by-o*S*.3,r=o*.5
-   stage.quad('anat',[gx,gy],[bs,bs],r,'anat',{...A,uScan:-1,uGhost:1,uA:g*.8,uLo:CORAL,uHi:CORAL})
-   const pts=[[-.62,-.42],[.62,-.42],[0,.62]],m=[];pts.forEach(([a,b])=>{const c=Math.cos(r),s=Math.sin(r);for(const[x,y,col]of[[bx+a*S,by+b*S,AQUA],[gx+(a*c-b*s)*S,gy+(a*s+b*c)*S,CORAL]])m.push({x,y,w:16,h:2,c:col,a:g},{x,y,w:2,h:16,c:col,a:g})});stage.bars(m)}
-  if(grow>.01)stage.fibers({uC:[bx,by-S*.02],uS:bs*.96,uYaw:mx*.5,uW:phone?.75:1,uGrow:grow,uT:T,uA:ba,uC0:CORAL,uC1:AQUA,uC2:hex('#ffc56b')})
- }
- /* the cord carries the signal down to the spine */
- if(up>.02&&up<.98&&!calm){const l=[],y0=by+S*.94,y1=cy+(1-up)*S*2.5-S*.2;for(let i=0;i<26;i++){const y=mix(y0,y1,i/25),p=(i/25*3-T*1.6)%1,q=Math.exp(-Math.pow(((p+1)%1-.5)*5,2));l.push({x:cx+Math.sin(i*.5+T)*2,y,w:2+q*3,h:Math.max(2,(y1-y0)/25+1),c:AQUA,a:(.25+q*.75)*Math.sin(up*3.14)})}stage.bars(l)}
- /* vertebra and screws */
- const va=sm(.15,.7,up)*(1-sm(.35,.85,u[4]));if(va>.01){const vy=cy+(1-up)*S*2.5-u[4]*S*2.3,V={uUV:[.5,0,.5,1],uM:[mx,my],uScan:-1,uGhost:0,uLo:hex('#1b3550'),uHi:hex('#e6f0ff')},vs=S*1.12
+/* the house from the street, at sunset or at night */
+const homeK=()=>phone?H*(H<720?.52:.6)/941:Math.max((W*.572+12)/836,H/941)
+function house(tex,K,c,a,wash,fade){stage.quad('house',c,[836*K*1.012,470.5*K*1.012],0,tex,{uA:a,uFade:fade,uWash:wash,uM:[-mx*.022,-my*.016]})}
+const homeAt=k=>phone?[W*.74,H-(941-262)*k]:[W*.5+491*k+W*.072,(H-941*k)/2+262*k]
+function tint(c){const t=c.map(v=>Math.round(v*51)*5).join();if(t!==edge){edge=t;root.style.backgroundColor='rgb('+t+')'}}
+function outside(T,n){const k=homeK()*mix(1.12,1,n),f=homeAt(homeK()),top=hex('#1b2050'),bot=hex('#2b2c62');stage.quad('bg',[W/2,H/2],[W/2,H/2],0,null,{uTop:mix3(hex('#f39a8d'),top,n),uBot:mix3(hex('#ffcd90'),bot,n),uGlow:[0,0,0],uG:[.5,.5],uAsp:W/H})
+ let x=f[0]+(836-1327)*k,y=f[1]+(470.5-262)*k;if(!phone){x=clamp(x,W-836*k,836*k);y=clamp(y,H-470.5*k,470.5*k)}
+ if(n<1)house('house',k,[x,y],1,0,phone?1:0);house('night',k,[x,y],n,0,phone?1:0);tint(phone?hex('#1f2453'):top);specks(T,n*.8,[1,.8,.5])}
+function specks(T,a,c){if(calm||a<.02)return;const l=[];for(let i=0;i<16;i++){const r=i*.618%1,q=i*.377%1,x=((r+T*.006*(1+q))%1)*W,y=((q-T*.012*(1+r))%1+1)%1*H;l.push({x:x-mx*20*r,y,w:2.2,h:2.2,c,a:a*.5*Math.abs(Math.sin(T*.6+i*2))})}stage.bars(l)}
+/* where a room's painting sits on screen; the point r.f is kept at C unless that would show an edge */
+const travel=(r,s)=>{const a=tops[r.from],b=ends[r.to];return r.from===1?(s>b?b-s:0):s<a?a-s:s>b?b-s:0}
+function camera(r){const[a,b]=small&&phone?r.cut:[0,1536],p=clamp((sy-tops[r.from]+H*.7)/(ends[r.to]-tops[r.from]+H*.7)),z=phone?r.pz:r.zoom,base=Math.max(W/(b-a),(phone?low:H)/864),k=Math.min(base*(calm?z[1]:mix(z[0],z[1],p*p*(3-2*p))),phone&&r.k==='kitchen'?Math.max(base,(low-96)/600):9),oy=travel(r,sy)
+ return r.cam={k,x:clamp(C[0]-r.f[0]*k,W-b*k,-a*k),y:clamp(C[1]-r.f[1]*k,(phone?low:H)-864*k,0)+oy,oy,a,b}}
+const at=(c,x,y)=>[c.x+x*c.k,c.y+y*c.k]
+function paintRoom(r,a,T){const c=camera(r),lit=calm?1:sm(1,.25,Math.abs(c.oy)/H),mid=(c.a+c.b)/2
+ const box=[W/2,c.oy+H/2];stage.clip(0,c.oy,W,H);if(phone)stage.quad('bg',box,[W/2,H/2],0,null,{uTop:r.floor,uBot:r.floor.map(v=>v*.6),uGlow:[0,0,0],uG:[.5,.5],uAsp:1})
+ const sw=1536/(c.b-c.a);stage.quad('room',[c.x+mid*c.k,c.y+432*c.k],[(c.b-c.a)/2*c.k,432*c.k],0,r.k,{uA:a,uLit:lit,uFade:phone?1:0,uFloor:r.floor,uM:[-mx*.02*sw,-my*.018-c.oy/H*.05],uScan:r.k==='mill'&&!calm?(T*.3)%2.4-.1:-9,uSpot:[(1052-c.a)/(c.b-c.a),415/864,.125*sw,.165]});stage.clip();return c}
+const screen=(r,c)=>{const[x,y,w,h]=r.rect,p=at(c,x,y);return[p[0],p[1],w*c.k,h*c.k]}
+const panels={gym:$('#wall'),kitchen:$('#handset')}
+function hang(k,box,show){const e=panels[k];if(!show){if(e.dataset.on){delete e.dataset.on;e.style.visibility='hidden'}return}
+ let[x,y,w,h]=box;if(k==='gym'&&w>W-20){x=10;w=W-20}
+ if(!e.dataset.on){e.dataset.on=1;e.style.visibility='visible'}e.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;const s=Math.round(w)+'x'+Math.round(h);if(e.dataset.s!==s){e.dataset.s=s;e.style.width=w.toFixed(1)+'px';e.style.height=h.toFixed(1)+'px';e.style.setProperty('--u',(k==='gym'?Math.min(w/646,h/316):w/262).toFixed(3))}}
+function draw(T,dt){
+ const z=clamp(sy/Math.max(1,tops[1]-H*.35)),inside=calm?(z>.5?1:0):sm(.62,.86,z),up=sm(.9,.15,(tops[3]-sy)/H),fib=sm(.9,.15,(tops[2]-sy)/H)
+ const on=ROOMS.map(r=>{const y=travel(r,sy);return Math.abs(y)<H&&(r.from!==1||inside>0)&&stage.ready[r.k]});let tone=hex('#f3a58c')
+ if(inside<1||!on.some(Boolean))stage.quad('bg',[W/2,H/2],[W/2,H/2],0,null,{uTop:hex('#f39a8d'),uBot:hex('#ffcd90'),uGlow:[0,0,0],uG:[.5,.5],uAsp:W/H})
+ let or=null;if(on[0]&&inside>0)or=paintRoom(ROOMS[0],1,T)
+ /* fly at the brain on the operating room monitor until the real room takes over */
+ if(inside<1){const k0=homeK(),e=calm?0:z*z*(3-2*z)*.45+z*.55,K=k0*Math.pow(5.2,e),f0=homeAt(k0),goal=or?at(or,963,355):C,pt=sm(.05,.85,z)
+  let fx=mix(f0[0],goal[0],pt),fy=mix(f0[1],goal[1],pt);if(!phone){fx=clamp(fx,W-345*K,1327*K-2);fy=clamp(fy,H-679*K,262*K)}else fx=clamp(fx,W-345*K,1327*K)
+  house('house',K,[fx+(836-1327)*K,fy+(470.5-262)*K],1-inside,phone?0:1-sm(.1,.4,z),phone?1-sm(0,.35,z):0)}
+ if(or){operating(or,T,dt,inside,fib,up);tone=mix3(tone,phone?ROOMS[0].floor:hex('#1f3a2e'),inside)}
+ ROOMS.forEach((r,i)=>{if(!i)return;if(!on[i]){if(panels[r.k])hang(r.k,null,false);return}const c=paintRoom(r,1,T);if(Math.abs(c.oy)<H*.5)tone=r.floor
+  if(r.k==='shop')workshop(r,c,T,dt);if(r.k==='mill')line(r,c,T);if(r.k==='gym')gym(r,c,T,dt);if(r.k==='kitchen')kitchen(r,c,T,dt)})
+ /* the floor between two rooms */
+ ROOMS.forEach((r,i)=>{if(!i)return;const y=travel(r,sy);if(y<=-20||y>=H+20||Math.abs(y)<1)return;const t=phone?16:24;stage.bars([[0,t*1.5,4,.55],[0,t,1,1],[-t*.34,t*.16,2,1],[t*.3,t*.34,3,1],[t*.62,t*.3,0,1]].map(([o,h,c,a])=>({x:W/2,y:y+o,w:W,h,c:BRASS[c],a})))
+  if(i===1&&!calm){const l=[],x=ROOMS[1].cam?at(ROOMS[1].cam,760,0)[0]:C[0];for(let j=0;j<30;j++){const p=((j/30*2-T*1.3)%1+1)%1,q=Math.exp(-Math.pow((p-.5)*7,2));l.push({x,y:y-H*.22+j*H*.0155,w:2.5+q*3,h:H*.0165,c:AQUA,a:(.16+q*.84)*Math.sin(clamp(1-y/H)*3.14)})}stage.bars(l)}})
+ tint(tone);specks(T,inside*.55,[1,.86,.6])
+}
+/* operating room: everything plays on the wall screen */
+function operating(c,T,dt,ina,fib,up){const r=ROOMS[0],[x,y,w,h]=screen(r,c);if(y+h<0)return
+ const z=c.k,cx=x+w/2,cy=y+h/2,S=h*.47,ba=ina*(1-sm(.45,.95,up)),by=cy-up*h*1.1
+ const reg=play('reg',ina>.9,2.8,dt),re=reg*reg*(3-2*reg),grow=play('grow',fib>.55,2.8,dt);stage.clip(x,y,w,h)
+ if(ba>.01){const A={uUV:[0,0,.5,1],uM:[mx,my],uScan:reg>.86&&reg<1?mix(-.2,1.2,(reg-.86)/.14):-1,uGhost:0,uA:ba*mix(1,.62,grow),uLo:hex('#123f42'),uHi:mix3(PALE,hex('#a9d8cf'),grow)}
+  stage.quad('anat',[cx,by],[S,S],mx*.03,'anat',A)
+  const g=ba*(1-sm(.9,1,reg));if(g>.01){const o=1-re,gx=cx+o*S*.8,gy=by-o*S*.12,rr=o*.5
+   stage.quad('anat',[gx,gy],[S,S],rr,'anat',{...A,uScan:-1,uGhost:1,uA:g*.8,uLo:CORAL,uHi:CORAL})
+   const pts=[[-.62,-.42],[.62,-.42],[0,.62]],m=[];pts.forEach(([a,b])=>{const q=Math.cos(rr),s=Math.sin(rr);for(const[X,Y,col]of[[cx+a*S,by+b*S,AQUA],[gx+(a*q-b*s)*S,gy+(a*s+b*q)*S,CORAL]])m.push({x:X,y:Y,w:16,h:2,c:col,a:g},{x:X,y:Y,w:2,h:16,c:col,a:g})});stage.bars(m)}
+  if(grow>.01)stage.fibers({uC:[cx,by-S*.02],uS:S*.96,uYaw:mx*.5,uW:phone?.7:1,uGrow:grow,uT:T,uA:ba,uC0:CORAL,uC1:AQUA,uC2:hex('#ffc56b')})}
+ const va=sm(.15,.7,up);if(va>.01){const vy=cy+(1-up)*h*1.1,V={uUV:[.5,0,.5,1],uM:[mx,my],uScan:-1,uGhost:0,uLo:hex('#1b3550'),uHi:hex('#e6f0ff')},vs=S*1.02
   stage.quad('anat',[cx,vy],[vs,vs],mx*.02,'anat',{...V,uA:va})
-  ;[[-1,'s1',hex('#6fdcf0'),0],[1,'s2',hex('#f2a65a'),.35]].forEach(([d,k,col,wait])=>{const p0=play(k,up>.75&&(d<0||(played.s1||0)>.55),1.9,dt),p=1-Math.pow(1-p0,3);if(p0<=0)return
-   const hx=cx+d*vs*(.45+mx*.03),hy=vy+vs*.33,tx=cx+d*vs*.2+mx*vs*.13,ty=vy-vs*.5+my*vs*.05,a=Math.atan2(ty-hy,tx-hx),L=Math.hypot(tx-hx,ty-hy),o=(1-p)*S*.95,mxx=(hx+tx)/2-Math.cos(a)*o,myy=(hy+ty)/2-Math.sin(a)*o
-   stage.quad('screw',[mxx,myy],[vs*.078,L/2],a+Math.PI/2+Math.PI,null,{uSpin:p*9,uCol:col,uA:va*sm(0,.2,p0)})})
+  ;[[-1,'s1',hex('#6fdcf0')],[1,'s2',hex('#f2a65a')]].forEach(([d,k,col])=>{const p0=play(k,up>.75&&(d<0||(played.s1||0)>.55),1.9,dt),p=1-Math.pow(1-p0,3);if(p0<=0)return
+   const hx=cx+d*vs*(.45+mx*.03),hy=vy+vs*.33,tx=cx+d*vs*.2+mx*vs*.13,ty=vy-vs*.5+my*vs*.05,a=Math.atan2(ty-hy,tx-hx),L=Math.hypot(tx-hx,ty-hy),o=(1-p)*S*.95
+   stage.quad('screw',[(hx+tx)/2-Math.cos(a)*o,(hy+ty)/2-Math.sin(a)*o],[vs*.078,L/2],a+Math.PI/2+Math.PI,null,{uSpin:p*9,uCol:col,uA:va*sm(0,.2,p0)})})
   stage.quad('anat',[cx,vy],[vs,vs],mx*.02,'anat',{...V,uA:va*.34})}
- /* arm: the signal lands, the muscle fires, by itself */
- const ph=T%3.1,fire=calm?.6:sm(.55,1,ph)*(1-sm(1.55,2.3,ph)),pull=auto4(T)?fire:clamp((1-py)*.5),con=u[4]>.3?pull:0
- envAt+=dt*46;while(envAt>=1){envAt--;env.copyWithin(1,0,127);env[0]=con}
- const aa=sm(.25,.8,u[4])*(1-sm(.1,.6,u[5]));if(aa>.01){const as=S*(phone?1.04:1.06);stage.quad('arm',[cx-(phone?S*.08:0)+(1-u[4])*S*.7,cy+(1-u[4])*S*1.9-u[5]*S*.9-S*.1],[as*1.3,as*1.3],0,'arm',{uC1:con,uA:aa,uPulse:auto4(T)&&!calm?ph/1.1*1.2-.1:-2})}
- /* implant */
- const pa=sm(.4,1,u[7]);if(pa>.01){const s=S*(phone?1.25:1.22);stage.quad('part',[cx+mx*8,cy-S*.16+(1-u[7])*S*.8+my*6],[s,s*.72],mx*.03,'plates',{uUV:[.008,.505,.484,.485],uA:pa,uS:calm?-1:(T*.35)%2.2-.3})}
- /* one row of 100 bars: muscle signal, voice, barcode, then 100 parts */
- voice+=((state.voice)-voice)*(1-Math.exp(-dt*8));const scan=u[6];if(u[4]>.02){const l=[],gone=play('gone',u[7]>.85,1.6,dt),W1=phone?W*.84:S*2.1,x0=cx-W1/2,hide=state.hideBars||0
-  for(let i=0;i<100;i++){const r=RND[i],q=i/99,n=Math.abs(Math.sin(T*(7+r*9)+i*1.7))
-   let x=x0+q*W1,y=cy+S*(phone?1.2:1.06),w=W1/100*.5,h=3+env[i]*S*(phone?.42:.3)*(.25+.75*Math.abs(Math.sin(i*12.9+Math.floor(T*46-0)*0+r*40))),c=AQUA,a=u[4]
-   const v=u[5];if(v>0){const wd=phone?W*.8:S*1.95,b=Math.pow(Math.sin(q*3.14),1.4);x=mix(x,cx-wd/2+q*wd,v);y=mix(y,cy-S*.62,v);h=mix(h,4+b*(S*.09*(.4+.6*Math.sin(T*2+i*.22))*(calm?.4:1)+voice*S*.36*n),v);c=mix3(c,LIME,v)}
-   if(scan>0){const R=RUNS[Math.floor(i*RUNS.length/100)],bw=S*1.5,t=sm(q*.35,.6+q*.4,scan);x=mix(x,cx-bw/2+R[0]/95*bw,t);y=mix(y,cy,t);w=mix(w,R[1]/95*bw+.4,t);h=mix(h,S*.95,t);c=mix3(c,INK,t);a*=1-hide*t}
-   if(u[7]>0){const k=sm(q*.3,.6+q*.4,u[7]),g=GONE.includes(i)?gone:0;x=mix(x,x0+q*W1,k);y=mix(y,cy+S*(phone?1.0:.94)+g*S*.17,k);w=mix(w,W1/100*.56,k);h=mix(h,S*.17,k);c=mix3(c,g?mix3(BRASS,PALE,g):BRASS,k);a=mix(a,1-g*.62,k)}
-   l.push({x,y,w,h,c,a})}
-  if(state.scanning&&!hide){scanT+=dt;l.push({x:cx,y:cy+Math.sin(scanT*4)*S*.42,w:S*1.75,h:3,c:hex('#e2432a'),a:u[6]})}
-  stage.bars(l)}
-}
-const auto4=T=>T-touched>1.2
-const inks=['#f39a8d','#05201f','#05201f','#071d2a','#1f0d1c','#0b0f07','#f8efde','#0a2e2b'],nav=[...document.querySelectorAll('.bar nav a')],navOf=[-1,0,0,0,-1,1,1,-1]
-function arrive(i){$('meta[name=theme-color]').content=inks[i];nav.forEach((a,k)=>navOf[i]===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));if(i===5)zoneIntro();if(i===6)tearIntro();if(i!==5)hush()}
+ stage.clip()}
+/* workshop: the signal lands, the muscle fires, the oscilloscope shows it */
+function workshop(r,c,T,dt){const ph=T%3.1,free=T-touched>1.2,fire=calm?.6:sm(.55,1,ph)*(1-sm(1.55,2.3,ph)),con=free?fire:clamp((1-py)*.5)
+ envAt+=dt*30;while(envAt>=1){envAt--;env.copyWithin(1,0,63);env[0]=con}
+ const p=at(c,930,318),s=(phone?300:318)*c.k*1.3;stage.quad('arm',[p[0]+mx*10*c.k,p[1]+my*6*c.k],[s,s],0,'arm',{uC1:con,uA:1,uPulse:free&&!calm?ph/1.1*1.2-.1:-2})
+ const wave=(x,y,w,h,n)=>{const l=[];for(let i=0;i<n;i++)l.push({x:x+w*(i+.5)/n,y:y+h/2,w:w/n*.55,h:Math.max(1.5,(.05+env[Math.floor(i*62/n)]*(.3+.7*Math.abs(Math.sin(i*12.9+Math.floor(T*24)*1.7))))*h),c:AQUA,a:.95});stage.bars(l)}
+ const[x,y,w,h]=screen(r,c);wave(x+4*c.k,y+4*c.k,w-8*c.k,h-8*c.k,30);if(phone){const q=at(c,0,612);wave(W*.14,q[1]-15,W*.72,34,46)}}
+/* production: finished parts ride the belt past the inspection lamp */
+function line(r,c,T){const gap=236,n=8,o=calm?0:(T*46)%gap;stage.clip(0,c.oy,W,H);for(let i=-1;i<n;i++){const X=i*gap+o,[x,y]=at(c,X,687);if(x<-90||x>W+90)continue;const lit=Math.exp(-Math.pow((X-1050)/260,2));stage.bars([{x,y:y+44*c.k,w:120*c.k,h:7*c.k,c:[0,0,0],a:.35}]);stage.quad('sprite',[x,y],[70*c.k,51*c.k],0,'implant',{uA:1,uDim:.55+lit*.55})}stage.clip()}
+function gym(r,c,T,dt){const b=screen(r,c);voice+=(state.voice-voice)*(1-Math.exp(-dt*8));hang('gym',b,true);let[x,y,w,h]=b;if(w>W-20){x=10;w=W-20}const l=[],n=phone?46:84;for(let i=0;i<n;i++){const q=i/(n-1),e=Math.pow(Math.sin(q*3.14),1.4),v=Math.abs(Math.sin(T*(7+i*.618%1*9)+i*1.7));l.push({x:x+w*(.06+q*.88),y:y+h*.17,w:w*.88/n*.5,h:3+e*h*(.05*(.4+.6*Math.sin(T*2+i*.22))*(calm?.4:1)+voice*.24*v),c:LIME,a:1})}stage.bars(l)}
+function kitchen(r,c,T,dt){const b=screen(r,c),[x,y,w,h]=b;hang('kitchen',b,true);if(state.hideBars)return;const l=[],bw=w*.76;for(const[q,n]of RUNS)l.push({x:x+w/2-bw/2+q/95*bw,y:y+h*.5,w:n/95*bw+.3,h:h*.3,c:INK,a:1})
+ if(state.scanning){scanT+=dt;l.push({x:x+w/2,y:y+h*.5+Math.sin(scanT*4)*h*.17,w:w*.88,h:3,c:hex('#e2432a'),a:1})}stage.bars(l)}
+/* which floor you're on */
+const inks=['#f39a8d','#1f3a2e','#1f3a2e','#1f3a2e','#24120f','#0d1a1c','#2a120d','#3a1b10','#1b2050','#fbead2'],floorOf=[0,1,1,1,2,3,4,5,6,-1],floors=[...document.querySelectorAll('.lift a')],lift=$('.lift'),liftBtn=$('#rooms')
+function arrive(i){$('meta[name=theme-color]').content=inks[i];floors.forEach((a,k)=>floorOf[i]===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));document.body.dataset.at=i===9?'paper':'house';if(i===6)zoneIntro();if(i===7)tearIntro();if(i!==6)hush()}
+const openLift=v=>{lift.classList.toggle('open',v);liftBtn.setAttribute('aria-expanded',v)}
+liftBtn.onclick=()=>openLift(!lift.classList.contains('open'));lift.onclick=e=>{if(e.target.closest('a'))openLift(false)};addEventListener('keydown',e=>{if(e.key==='Escape'&&lift.classList.contains('open')){openLift(false);liftBtn.focus()}});document.addEventListener('click',e=>{if(!e.target.closest('.lift,#rooms'))openLift(false)})
 
 /* Zone Mode: talk to it */
 let sets=[],mine=false,intro=false,rec=null;const heard=$('#heard'),list=$('#sets'),mic=$('#mic'),wait=ms=>new Promise(r=>setTimeout(r,ms))
@@ -129,7 +150,7 @@ document.querySelectorAll('[data-say]').forEach(b=>b.onclick=async()=>{claim();h
 const found=$('#found'),status=$('#tearstatus');let tearRun=0,tearSeen=false
 function show(fill,shot){found.classList.toggle('shot',!!shot);found.textContent='';fill(found);found.classList.add('on');state.hideBars=1;state.scanning=false}
 function rescan(){found.classList.remove('on');state.hideBars=0;state.scanning=true;scanT=0}
-const sample=el=>{const i=new Image;i.src='/media/1-s2-product.webp';i.alt='Teardown’s result for a plain nonfat Greek yogurt: a score of 100, with ingredients, nutrition, allergens and claims';el.append(i)}
+const sample=el=>{const i=new Image;i.src='/media/rooms/teardown-screen.webp';i.alt='Teardown’s result for a plain nonfat Greek yogurt: a score of 100, with ingredients, nutrition, allergens and claims';el.append(i)}
 async function tearIntro(){if(tearSeen)return;tearSeen=true;const r=++tearRun;rescan();await wait(calm?0:2600);if(r===tearRun)show(sample,true)}
 $('#sample').onclick=async()=>{const r=++tearRun;tearSeen=true;status.textContent='Scanning the sample…';rescan();await wait(calm?0:1700);if(r===tearRun){show(sample,true);status.textContent='This is a real screen from the app.'}}
 const el=(t,x,p)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p?.append(e);return e}
@@ -152,5 +173,8 @@ const start=document.body.dataset.start
 function begin(){measure(true);if(start&&!location.hash&&!performance.getEntriesByType('navigation').some(n=>n.type==='back_forward'||n.type==='reload')){document.getElementById(start)?.scrollIntoView({behavior:'instant'})}else if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});sy=scrollY}
 begin();document.body.classList.add('ready');addEventListener('resize',()=>measure());new ResizeObserver(()=>measure()).observe($('main'));document.fonts?.ready.then(()=>measure(true))
 if(stage){canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.classList.add('no-gl');canvas.style.display='none'})
- stage.load('house').then(()=>{requestAnimationFrame(frame);return stage.load('anat')}).then(()=>stage.load('arm')).then(()=>stage.load('plates')).then(()=>innerWidth<820&&stage.load('house','/media/house.webp')).catch(e=>{console.error(e);document.body.classList.add('no-gl')})}
+ const get=(...k)=>Promise.all(k.map(n=>stage.load(n))),steps=[['house','house-d'],['or','or-d','anat'],['shop','shop-d','arm'],['mill','mill-d','implant'],['gym','gym-d'],['kitchen','kitchen-d'],['night']]
+ /* a direct link gets its own room first */
+ const first={brainlab:1,fibers:1,screws:1,emg:2,implants:3,'zone-mode':4,teardown:5,contact:6}[location.hash.slice(1)||start]||0,order=[steps[first],...steps.filter((_,i)=>i!==first)]
+ get(...order.shift()).then(()=>{requestAnimationFrame(frame);return order.reduce((p,g)=>p.then(()=>get(...g)),Promise.resolve())}).then(()=>small&&stage.load('house','/media/house.webp')).catch(e=>{console.error(e);document.body.classList.add('no-gl')})}
 else{const io=new IntersectionObserver(l=>l.forEach(x=>x.isIntersecting&&arrive(scenes.indexOf(x.target))),{threshold:.3});scenes.forEach(s=>io.observe(s))}

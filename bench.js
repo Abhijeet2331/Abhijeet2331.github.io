@@ -1,4 +1,4 @@
-import {landmarks,alignPoints,signalSample,trailingRms,sensorShares,stationsBy,capacity} from './lab-math.js'
+import {landmarks,alignPoints,signalSample,trailingRms} from './lab-math.js'
 
 const fmt = n=>n.toLocaleString('en-US')
 const grid = (width,height,space=20)=>{
@@ -53,66 +53,6 @@ const stages = {
     const peak=Math.max(...rms.slice(530,600))
     return [peak.toFixed(3)+' RMS',windowMs>70?'Peak inside the short burst. This window includes quieter samples before it.':'Peak inside the short burst. Compare it with a 200 ms window.']
   }
- },
- brace:{
-  tag:'Sensor design',name:'One total, three readings',
-  ask:'Shift a fixed load between three sensors. Can you put half on the heel and split the rest evenly?',
-  surface:`<svg class="plate" viewBox="0 0 400 286" role="img" aria-label="Simplified insole with two forefoot sensors and one heel sensor">
-  ${grid(400,286)}
-  <defs><radialGradient id="padglow"><stop stop-color="#ffba78" stop-opacity=".86"/><stop offset=".49" stop-color="#ff8d50" stop-opacity=".43"/><stop offset="1" stop-color="#ff7e45" stop-opacity="0"/></radialGradient></defs>
-  <path fill="#a4d5ed10" stroke="#aec7d8" stroke-width="1.5" d="M209 13C151 10 123 47 134 101C140 134 151 157 150 194S156 275 202 274C245 274 255 247 247 211S224 175 246 131S295 23 209 13Z"/>
-  <path stroke="#a4d5ed66" stroke-dasharray="3 5" fill="none" d="M204 25V267M154 152H231"/>
-  ${[[168,82,'Inner',12,100],[231,72,'Outer',388,307],[200,220,'Heel',388,310]].map(([x,y,l,t,tx],i)=>`<g transform="translate(${x} ${y})">
-  <circle class="sensor" r="32" fill="url(#padglow)"/><circle r="9" stroke="#ffdfb7" stroke-width="2" fill="none"/><circle r="3" fill="#ffe8c8"/>
-  <path d="M${i===0?-12:12} 0H${tx-x}" stroke="#ffd3ae" fill="none"/></g>
-  <g text-anchor="${i===0?'start':'end'}"><text class="plot-label" x="${t}" y="${y-7}">${l}</text><text class="sensor-value" x="${t}" y="${y+18}"></text></g>`).join('')}</svg>`,
-  controls:[['Forefoot share',0,100,70,'%'],['Inner share of forefoot',0,100,60,'%']],
-  presets:[['Even forefoot split',null,50],['Half on heel',50,null]],
-  explain:'This simplified insole divides 100 arbitrary units of load among three points. It illustrates a sensing question from the prototype. It does not reproduce a fitting or measure pressure on a person.',
-  render(root,front,inner){
-    const v=sensorShares(front,inner)
-    root.querySelectorAll('.sensor').forEach((el,i)=>{el.setAttribute('r',Math.sqrt(v[i])*7.5);el.setAttribute('opacity',v[i]?1:0)})
-    root.querySelectorAll('.sensor-value').forEach((el,i)=>el.textContent=v[i]+'%')
-    return [v.join(' / '),v[0]===25&&v[1]===25?'The heel carries half. Each front sensor carries a quarter.':'Inner, outer and heel readings. Their sum stays at 100.']
-  }
- },
- scrap:{
-  tag:'Factory analytics',name:'Which station needs attention?',
-  ask:'The station that scraps the most parts can still have the lowest loss rate. Switch the measure to see how the ranking changes.',
-  surface:`<div class="sort-key" role="group" aria-label="Sort stations"><button type="button" aria-pressed="true">Scrap count</button><button type="button" aria-pressed="false">Scrap rate</button></div><div class="station-chart">${[0,1,2].map(i=>`<div class="station-row"><div><strong></strong><span></span></div><div class="bar"><i></i></div><div class="station-desc"></div></div>`).join('')}</div>`,
-  controls:[['Parts made at Forming',200,1200,900,'',20]],
-  presets:[['Equal rates',360],['Higher volume',1120]],
-  explain:'These fictional batches illustrate how I think about reporting. Rate is scrap count divided by units produced. A ranking can guide investigation, but it cannot identify a cause.',
-  render(root,qty){
-    const metric=root.dataset.metric||'lost',byRate=metric==='rate'
-    const list=stationsBy(metric,qty),top=list[0],tie=top[metric]===list[1][metric]
-    root.querySelectorAll('.sort-key button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Number(byRate))))
-    root.querySelectorAll('.station-row').forEach((row,i)=>{
-      const r=list[i]
-      row.querySelector('strong').textContent=r.name
-      row.querySelector('span').textContent=byRate?r.rate.toFixed(2)+'%':r.lost+' parts'
-      row.querySelector('i').style.width=(100*r[metric]/top[metric])+'%'
-      row.querySelector('.station-desc').textContent=r.lost+' of '+fmt(r.made)+' parts · '+r.rate.toFixed(2)+'%'
-    })
-    return [tie?'A tie':top.name,tie?'Forming and Finishing both lose 5% of output.':byRate?'Highest share lost. Look at the denominator before drawing a conclusion.':'Most parts lost. Would you pick the same station by rate?']
-  }
- },
- capacity:{
-  tag:'Manufacturing',name:'How much capacity can you use?',
-  ask:'My team freed capacity for 5,500 parts a year. Change the orders and the next operation’s capacity to see how many additional parts could ship.',
-  surface:`<div class="station-chart">${['Recovered capacity','Additional orders','Next operation','Possible shipments'].map(title=>`<div class="station-row"><div><strong>${title}</strong><span></span></div><div class="bar"><i></i></div></div>`).join('')}</div>`,
-  controls:[['Additional orders',0,7500,4500,'',100],['Next operation',0,7500,3200,'',100]],
-  presets:[['Low demand',1500,6400],['Room to grow',6700,7000]],
-  explain:'Annual parts in a simplified scenario. Supply and staffing are held constant. Recovered capacity does not establish actual shipments, revenue or further savings.',
-  render(root,demand,downstream){
-    const {parts,spare,bounds}=capacity(demand,downstream)
-    root.querySelectorAll('.station-row').forEach((row,i)=>{
-      const n=[5500,demand,downstream,parts][i]
-      row.querySelector('span').textContent=fmt(n)
-      row.querySelector('i').style.width=100*n/7500+'%'
-    })
-    return [fmt(parts)+' parts',spare?bounds.join(' and ')+' limit'+(bounds.length===1?'s':'')+' output. '+fmt(spare)+' units of recovered capacity remain.':'The full 5,500 parts fit within both limits.']
-  }
  }
 }
 
@@ -146,7 +86,6 @@ export function mount(root,id){
  }
  sliders.forEach(slider=>slider.oninput=update)
  root.querySelectorAll('.presets button').forEach((b,i)=>b.onclick=()=>set(item.presets[i].slice(1)))
- root.querySelectorAll('.sort-key button').forEach((b,i)=>b.onclick=()=>{root.dataset.metric=i?'rate':'lost';update()})
  root.querySelector('.reset-view').onclick=()=>{delete root.dataset.metric;set(item.controls.map(r=>r[3]))}
  update()
 }

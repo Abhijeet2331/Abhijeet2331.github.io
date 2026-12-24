@@ -16,3 +16,5 @@ td b,#number,.conclusion p:first-child{font-family:"Funnel Display",system-ui,sa
 .bench h3,dialog article .bench h3{font-family:"Funnel Display",system-ui,sans-serif;font-weight:600}
 .bench,.bench button{font-family:"Funnel Sans",system-ui,sans-serif}
 .notes figure img{height:auto}
+
+.extended .art{margin:0}.extended .art img{width:100%;height:auto;border-radius:18px;display:block}.extended .art figcaption{font-size:14px;margin-top:10px}
