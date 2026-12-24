@@ -23,3 +23,5 @@ body.notes :is(h1,h2,a,strong,header a){color:#0d131d}body.notes :is(p,li){color
 body.notes h1{font-size:clamp(38px,5.6vw,76px);max-width:14em}body.notes h2{font-size:clamp(27px,3vw,42px)}
 body.notes :is(section,header,footer){border-color:var(--rule)}body.notes figure img{background:#000;border-radius:10px!important;height:auto;max-height:440px;object-fit:contain;border-radius:0}body.notes figcaption{background:#eceff3;margin:0;padding:10px 0 0;font-size:14px}
 body.notes main a:hover{color:#1f5fe0}
+
+.mark{display:block;flex:none;width:34px;height:34px}header .brand{display:inline-flex;align-items:center;gap:9px}

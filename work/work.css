@@ -163,3 +163,5 @@ footer>div:last-child{display:grid;gap:0}
 #registration .thumb img{width:204%}
 .case-link{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .head .case-link{font-size:16px;font-weight:550;margin-top:4px;letter-spacing:-.02em}
+
+@media(max-width:350px){header .brand{gap:6px;font-size:15px}header .mark{width:26px;height:26px}header nav{gap:9px}header .email{padding-inline:12px}}
