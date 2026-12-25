@@ -16,7 +16,7 @@ let scan=null;try{scan=createScan(canvas)}catch(e){console.error(e)}if(!scan)doc
 let W=1,H=1,F=1,up=false,room=[],flats=[],dpr=Math.min(devicePixelRatio||1,light?1.6:2),step=0,since=0,stopped=calm,ready=false
 function fit(force){const w=stage.clientWidth,h=stage.clientHeight;if(!w||(!force&&w===W&&h===H))return;W=w;H=h;F=words.offsetHeight;up=portrait.matches
  const cap=Math.sqrt((light?1.5e6:3.4e6)/(W*H));scan?.size(W,H,Math.min(dpr,cap))
- room=says.map(e=>F-e.offsetHeight-24)
+ room=says.map(e=>F-e.offsetHeight-24);window.still?.()
  if(up){const vh=Math.round((W-56)/3);root.style.setProperty('--vh',vh+'px');root.style.setProperty('--vy',Math.round(room[2]-vh-14)+'px')}
  const o=views.getBoundingClientRect();flats=boxes.map(b=>{const r=b.getBoundingClientRect(),s=Math.min(r.width,r.height)-4;return[r.left+(r.width-s)/2,r.top-stage.getBoundingClientRect().top+(r.height-s)/2,s,s]});wake()}
 /* pointer: a mouse steers, a sideways drag steers on a phone, and it wanders by itself when left alone */
@@ -61,7 +61,7 @@ function brain(T,dt){if(!ready)return;slow=near(slow,dt,.03);if(slow>.03)thrift=
   for(const[d,p]of[[1,s.s1],[-1,s.s2]]){const tip=[d*8,-10,1],dir=[d*.30,.94,.15],e=1-Math.pow(1-p,3),l=(1-e)*62,m=Math.hypot(...dir),at=tip.map((v,j)=>v+dir[j]/m*l),rod=along(tip,dir);for(let j=0;j<8;j++)if(j%4<3)rod[j]*=.55;for(let j=8;j<11;j++)rod[j]*=1.55
    scan.mesh('rod',{uM:rod,uC:[1,.32,.27],uD:[1,.32,.27],uGloss:0});if(p>0||s.spine===1)scan.mesh('screw',{uM:along(at,dir,l*.55),uC:[.80,.85,.93],uD:[.20,.25,.34],uGloss:1})}
   scan.glass('vert',{uM:M(0),uC:[1.1,1.,.84],uAl:.85})}
- if(!canvas.classList.contains('drawn'))canvas.classList.add('drawn')
+ if(!canvas.classList.contains('drawn')){canvas.classList.add('drawn');setTimeout(()=>$('#still')?.parentElement.remove(),600)}
  tune(dt)}
 /* prepare every kind of drawing up front, so nothing has to be prepared in the middle of a swipe */
 const I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],later=f=>(window.requestIdleCallback||(g=>setTimeout(g,60)))(f,{timeout:900});function warm(){const t=[14,24,12],o={uM:I,uC:[0,0,0],uD:[0,0,0]};[()=>scan.mesh('brain',{...o,uCut:1,uTip:t}),()=>scan.dots({uG:1,uPx:1,uAl:0}),()=>{scan.faces(t);scan.mesh('probe',o)},()=>scan.flat('axial',[0,0,8,8],t,0),()=>{scan.pick([0,0,20],11);scan.strands({uW:.1,uG:1,uT:0,uAl:0},true)},()=>{for(const m of['vert','disc','screw','rod'])scan.mesh(m,o)},()=>{scan.glass('vert',{...o,uAl:0});scan.glass('ball',{...o,uAl:0})}].forEach((f,i)=>setTimeout(()=>later(()=>{f();wake()}),i*140))}
@@ -76,7 +76,7 @@ const tell=i=>says.forEach((e,j)=>e.classList.toggle('on',i===j));tell(0)
 steps.forEach((e,i)=>watch(e,v=>{if(v&&canvas.parentElement!==foot){step=steps0=i;since=0;tell(i);wake()}},'-50% 0px -50%'))
 says[0].addEventListener('focusin',()=>{if(step)scrollTo({top:0,behavior:'instant'})})
 {let w=innerWidth;const re=()=>{fit();if(innerWidth!==w){w=innerWidth;fit(true)}};new ResizeObserver(re).observe(stage);fit(true);document.fonts?.ready.then(()=>fit(true))}
-if(scan)Promise.all([scan.brain(),scan.fibers(light?.62:1)]).then(()=>{ready=true;wake();return scan.scan()}).then(()=>scan.spine()).then(()=>warm()).catch(e=>{console.error(e);if(!ready)document.body.classList.add('no-gl')})
+if(scan)Promise.all([scan.brain(),scan.fibers(light?.62:1)]).then(()=>{ready=true;if(step===0)s.glass=s.fib=1;/* the still already shows it whole */wake();return scan.scan()}).then(()=>scan.spine()).then(()=>warm()).catch(e=>{console.error(e);if(!ready)document.body.classList.add('no-gl')})
 if(location.hostname==='localhost')Object.assign(window,{scan,s,skipTo:n=>pickAt=n,skip:(secs,T=performance.now()/1000)=>{for(let i=0;i<secs*20;i++)for(const j of jobs)if(visible.get(j.el))j.draw(T+i/20,.05);return[step,canvas.width,canvas.height,dpr]}})
 
 /* ---------- small moving lines, drawn in their own little canvases ---------- */

@@ -20,7 +20,7 @@ section{position:relative}.dark{--ink:var(--snow);--mute:var(--fog);--line:var(-
 .btn:hover{border-color:var(--ink)}.btn:active{transform:scale(.96);background:color-mix(in srgb,var(--ink) 12%,transparent)}.btn.solid{background:var(--ink);border-color:var(--ink);color:var(--ink-0)}.btn.solid:hover{background:color-mix(in srgb,var(--ink) 86%,var(--fib-z))}
 .snap{position:relative;overflow:hidden}.snap input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.snap:focus-within{outline:2px solid var(--focus);outline-offset:4px}
 /* the stage: one canvas held still by the browser while the words scroll over it */
-.pin{position:sticky;top:0;height:100vh;height:100lvh;overflow:clip}#scan{width:100%;height:100%;opacity:0;transition:opacity .9s}#scan.drawn{opacity:1}
+.pin{position:sticky;top:0;height:100vh;height:100lvh;overflow:clip}#still{position:absolute;-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);max-width:none;visibility:hidden;pointer-events:none}html:not(.js) #still,.no-gl #still{display:none}#scan{position:relative;width:100%;height:100%;opacity:0;transition:opacity .35s}#scan.drawn{opacity:1}
 #theatre{touch-action:pan-y}.steps{position:relative;margin-top:-100vh;margin-top:-100lvh;pointer-events:none}.steps a,.steps button{pointer-events:auto}
 .step{height:115vh;height:115svh}.step.long{height:145vh;height:145svh}.step.first{height:100vh;height:100svh}.step.last{height:155vh;height:155svh}
 .words{position:absolute;inset:0 0 auto;height:100vh;height:100svh;display:grid;align-items:center;padding:72px var(--side) 36px;pointer-events:none}.words .say{grid-area:1/1}.words .on a{pointer-events:auto}
