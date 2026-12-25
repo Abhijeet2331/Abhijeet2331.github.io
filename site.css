@@ -2,9 +2,10 @@
 /* critique: colour comes from the work itself (fibre-direction code, app palettes); one surface change per seam; no eyebrows, no tracked caps, no glow */
 /* waive 47b phone frame: a real screen of an app the owner built | waive 80: line figures answer the pointer (Hairline rules) */
 :root{--ink-0:#080b11;--ink-1:#10151e;--ink-2:#1c2432;--snow:#eef2f7;--fog:#a2adbc;--paper:#eceff3;--white:#fbfcfd;--night:#0d131d;--slate:#525d6c;--rule:#ccd3dc;
---fib-x:#ff5146;--fib-y:#3fdc8b;--fib-z:#5590ff;--lime:#d5f36b;--lime-ink:#161c05;--cream:#f4efe4;--cream-ink:#2a231a;--cream-mute:#6a5f50;--lime-mute:#4a5a16;--lime-line:#b9d553;--cream-line:#dcd3c2;--screen:#fbf9f3;--case:#15181d;--case-in:#0b0d10;--alert:#d92f24;--halo:#8fb6ff;--crease:#a9b3c0;--face:Geist,system-ui,sans-serif;
+--fib-x:#ff5146;--fib-y:#3fdc8b;--fib-z:#5590ff;--lime:#d5f36b;--lime-ink:#161c05;--cream:#f4efe4;--cream-ink:#2a231a;--cream-mute:#6a5f50;--lime-mute:#4a5a16;--lime-line:#b9d553;--cream-line:#dcd3c2;--screen:#fbf9f3;--case:#15181d;--case-in:#0b0d10;--alert:#d92f24;--halo:#8fb6ff;--crease:#a9b3c0;--face:Geist,"Geist Fallback",system-ui,sans-serif;
 --side:max(clamp(20px,5vw,72px),calc(50vw - 660px));--ink:var(--night);--mute:var(--slate);--line:var(--rule);--focus:#1f5fe0;
 font:400 17px/1.55 var(--face);color:var(--ink);background:var(--ink-0);-webkit-text-size-adjust:100%;scroll-padding-top:64px}
+@font-face{font-family:"Geist Fallback";src:local("Arial");size-adjust:104.76%;ascent-override:95.94%;descent-override:28.16%;line-gap-override:0%}
 *{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0}h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit}img,svg,canvas{display:block}button,input{font:inherit;color:inherit}i{font-style:normal}
 h1,h2,h3{font-weight:500;letter-spacing:-.035em;line-height:1.06;text-wrap:balance;overflow-wrap:break-word;min-width:0}
 :focus-visible{outline:2px solid var(--focus);outline-offset:4px}

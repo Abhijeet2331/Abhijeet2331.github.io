@@ -1,5 +1,6 @@
 /* A refresh starts at the top. Back still returns to where you were. */
 (function(){
+  document.documentElement.classList.add('js'); /* before the first paint, so nothing has to fade away */
   var type=(performance.getEntriesByType('navigation')[0]||{}).type,key='at:'+location.pathname,to=null,touched=false;
   try{if(type==='back_forward'){var s=sessionStorage.getItem(key);if(s!==null)to=+s}}catch(e){}
   if(type==='reload'){to=0;if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
