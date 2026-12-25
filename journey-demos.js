@@ -15,7 +15,7 @@ export function command(raw,sets){
  if(/^(again|repeat|same( again)?|same thing|one more|repeat (that|it))$/.test(t))return last?{sets:[...sets,{...last}],say:'Same again'}:null
  let m=t.match(/^(?:make (?:it|that)|change (?:it|that)?\s?to|actually)\s+(\d+(?:\.\d)?)$/)
  if(m)return last?{sets:[...sets.slice(0,-1),{...last,lb:+m[1]}],say:'Changed to '+m[1]+' lb'}:null
- m=t.match(/^(?:log |add |i did |did )?(.*?)\s*(?:\b(?:at|with) )?(\d+(?:\.\d)?)\s*(?:for|x|by|times)\s*(\d+)$/)
+ m=t.match(/^(?:log |add |i did |did )?(.*?)\s*(?:\b(?:at|with) )?(\d+(?:\.\d)?)\s*(?:for|x|×|by|times)\s*(\d+)$/)
  if(!m||+m[2]>1500||+m[3]>100||+m[3]<1)return null
  let name=m[1].trim()||last?.name;if(!name)return null
  name={rdl:'RDL','r d l':'RDL',bench:'Bench press',squats:'Squat',deadlifts:'Deadlift'}[name]||name[0].toUpperCase()+name.slice(1)

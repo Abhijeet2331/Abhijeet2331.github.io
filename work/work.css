@@ -53,7 +53,7 @@ details[open] .project-title{color:var(--accent)}
 #capacity .thumb img{width:200%;height:200%;top:-100%}
 #brace .thumb img{width:200%;object-position:left center}
 #quality .thumb{background:#382537}
-#zone-mode .thumb img,#teardown .thumb img{object-position:50% 24%}
+#zone-mode .thumb img{object-position:50% 45%}#teardown .thumb img{object-position:50% 24%}
 #waves .thumb img{scale:1.44;object-position:25% 38%}
 .extended{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6%;align-items:start;padding:12px 0 clamp(35px,5vw,70px) 0}
 .notes>h3{font:500 clamp(20px,2vw,24px)/1.22 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.034em;margin:0 0 10px;text-wrap:balance}

@@ -1,5 +1,5 @@
 import{createScan,along}from'/scan.js?v=1'
-import{command,readBarcode,encode}from'/journey-demos.js?v=2'
+import{command,readBarcode,encode}from'/journey-demos.js?v=3'
 const $=s=>document.querySelector(s),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},near=(a,b,k)=>a+(b-a)*k
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,hovers=matchMedia('(hover:hover) and (pointer:fine)').matches,portrait=matchMedia('(max-width:819px) and (max-aspect-ratio:13/10),(max-aspect-ratio:9/10)'),light=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<700
 const INK=[.0314,.0431,.0667],state={voice:0},root=document.documentElement;root.classList.add('js')
@@ -135,13 +135,13 @@ function paint(prev){if(!pit)return;const add=sets.length-prev.length
  if(add>0){const li=document.createElement('li');li.className='card mine';label(li,...asText(sets[sets.length-1]));list.append(li);cards.push(li);toss(li)}
  else if(add<0){const li=cards.pop();if(li){pit.drop(li);li.classList.add('gone');setTimeout(()=>li.remove(),260)}}
  else if(sets.length){const li=cards[cards.length-1];if(li){label(li,...asText(sets[sets.length-1]));pit.resize(li);pit.bump(li);if(calm)pit.settle()}}wake()}
-function say(t){const r=command(t,sets);if(!r){ask.textContent='I didn’t catch a set.';heard.textContent='Heard “'+t.slice(0,60)+'”. Try “bench 135 for 8”.';return false}const prev=sets;sets=r.sets;paint(prev);heard.textContent=r.say+'.';return r}
+function say(t){const r=command(t,sets);if(!r){ask.textContent='I didn’t catch a set.';heard.textContent='Heard “'+t.slice(0,60)+'”. Try “log bench 20 x 5”.';return false}const prev=sets;sets=r.sets;paint(prev);heard.textContent=r.say+'.';return r}
 const PILE=['/media/cards/pull-big.webp','/media/cards/push-list.webp','/media/cards/map.webp','/media/cards/legs-big.webp','/media/cards/push-bars.webp','/media/cards/pull-22.webp','/media/cards/pull-list.webp','/media/cards/evening.webp','/media/cards/push-nov.webp','/media/cards/pull-nov.webp','/media/cards/legs-fri.webp','/media/cards/push-mon.webp','/media/cards/legs-bars.webp','/media/cards/evening-2.webp','/media/cards/pull-dec.webp','/media/cards/evening-3.webp','/media/cards/legs-big.webp','/media/cards/push-bars.webp','/media/cards/pull-list.webp','/media/cards/pull-big.webp','/media/cards/map.webp','/media/cards/push-list.webp']
 async function zoneIntro(){if(intro)return;intro=true;await pitReady;if(!pit)return
  const imgs=await Promise.all(PILE.map(u=>{const i=new Image;i.src=u;i.alt='';i.draggable=false;i.className='card real';return i.decode().then(()=>i,()=>null)}));await unfold($('#zduo'))
  for(const d of imgs){if(!d)continue;well.append(d);if(pit.full+d.offsetWidth*d.offsetHeight/(well.clientWidth*well.clientHeight)>(well.clientWidth<420?.48:.56)){d.remove();continue}extras.push(d);toss(d);if(!calm)await wait(120)}
- for(const t of['Bench 135 for 8','Make it 140','RDL 150 for 5']){await wait(calm?0:900);if(mine)return;state.voice=1;if(calm)ask.textContent='“'+t+'”';else for(let i=1;i<=t.length;i++){if(mine)return;ask.textContent='“'+t.slice(0,i);await wait(46)}ask.textContent='“'+t+'”';state.voice=0;await wait(calm?0:260);if(mine)return;say(t)}
- await wait(calm?0:1500);if(!mine){ask.textContent=HELLO;heard.textContent=SR?'Tap the mic and say “bench 135 for 8”.':'Tap a phrase to log it.'}
+ for(const t of['Log bench 20 x 5','Make it 25','RDL 150 for 5']){await wait(calm?0:900);if(mine)return;state.voice=1;if(calm)ask.textContent='“'+t+'”';else for(let i=1;i<=t.length;i++){if(mine)return;ask.textContent='“'+t.slice(0,i);await wait(46)}ask.textContent='“'+t+'”';state.voice=0;await wait(calm?0:260);if(mine)return;say(t)}
+ await wait(calm?0:1500);if(!mine){ask.textContent=HELLO;heard.textContent=SR?'Tap the mic and say “log bench 20 x 5”.':'Tap a phrase to log it.'}
  while(!calm&&!mine){await wait(7000);if(!mine&&zoneOn&&!document.hidden){pit.scatter();wake()}}}
 const toggle=$('#pilewall'),blow=async()=>{claim();hush();await pitReady;if(!pit)return;pit.scatter();stacked();if(calm)pit.settle();wake()},stacked=()=>{const w=!!pit?.walled;toggle.setAttribute('aria-label',w?'Show as pile':'Show side by side');toggle.classList.toggle('on',w)}
 $('#shake').onclick=$('#blow').onclick=blow
@@ -150,8 +150,8 @@ function hush(){const r=rec;rec=null;clearTimeout(mic.done);if(r)try{r.abort()}c
 const claim=()=>{mine=true;state.voice=0}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){mic.hidden=true;heard.textContent='Tap a phrase to log it.';$('#micnote').textContent='This browser can’t listen, so tap a phrase instead.'}
 mic.onclick=()=>{claim();if(rec){try{rec.stop()}catch{hush()}return}rec=new SR;rec.lang='en-US';rec.interimResults=true;let final='',latest='',failed=false;const me=rec
- rec.onstart=()=>{mic.setAttribute('aria-pressed','true');ask.textContent='Listening…';heard.textContent='Say “bench 135 for 8”.'}
- rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)final=t}latest=t;clearTimeout(mic.done);mic.done=setTimeout(()=>{if(rec===me)try{me.stop()}catch{}},1500);state.voice=1;ask.textContent='“'+t.trim()+'”';clearTimeout(mic.q);mic.q=setTimeout(()=>state.voice=.12,260)}
+ rec.onstart=()=>{mic.setAttribute('aria-pressed','true');ask.textContent='Listening…';heard.textContent='Say “log bench 20 x 5”.'}
+ rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)final=t}latest=t;clearTimeout(mic.done);mic.done=setTimeout(()=>{if(rec===me)try{me.stop()}catch{}},1500);state.voice=1;ask.textContent='“'+t.trim().replace(/(\d) (x|×|for|by) (?=\d)/,'$1\u00a0$2\u00a0')+'”';clearTimeout(mic.q);mic.q=setTimeout(()=>state.voice=.12,260)}
  rec.onerror=e=>{if(rec!==me)return;const m={'not-allowed':'The mic is blocked. Tap a phrase below instead.','service-not-allowed':'This browser won’t let pages listen. Tap a phrase below instead.','audio-capture':'I can’t find a mic. Tap a phrase below instead.','no-speech':'I didn’t hear anything. Try again?',network:'Speech needs a connection. Tap a phrase below instead.'}[e.error];if(m){failed=true;ask.textContent=HELLO;heard.textContent=m}}
  rec.onend=()=>{if(rec!==me)return;hush();const t=(final||latest).trim();if(t)say(t);else if(!failed){ask.textContent=HELLO;heard.textContent='I didn’t hear anything. Try again?'}};try{rec.start()}catch{hush()}}
 document.querySelectorAll('[data-say]').forEach(b=>b.onclick=async()=>{claim();hush();await pitReady;const t=b.dataset.say;ask.textContent='“'+t+'”';state.voice=1;await wait(calm?0:320);state.voice=0;if(!command(t,sets)&&!sets.length)heard.textContent='Log a set first, like “Squat 225 for 5”.';else say(t)})
@@ -226,6 +226,7 @@ if(location.hostname==='localhost')Object.assign(window,{pitOf:()=>pit,lookup:c=
 
 /* start */
 {const start=document.body.dataset.start,back=performance.getEntriesByType('navigation').some(n=>n.type==='back_forward'||n.type==='reload'),to=location.hash?location.hash.slice(1):start&&!back?start:'';if(to)document.getElementById(to)?.scrollIntoView({behavior:'instant'})}
+{const heap=$('.heap');if(heap)watch(heap,v=>v&&heap.classList.add('in'),'0px 0px -18%')}
 seenOnce(talk,v=>{zoneOn=v;v?zoneIntro():hush()})
 /* until you touch it, it uses itself: aim, apart, open a part, look inside, next */
 async function browse(){tearSeen=true;await Promise.all([unfold(phone),library().catch(()=>0)]);if(!D||tearMine)return;show('home');await wait(calm?0:1100)
