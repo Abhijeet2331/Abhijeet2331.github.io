@@ -87,7 +87,7 @@ const lines=(c)=>{const x=c.getContext('2d');let w=0,h=0;new ResizeObserver(()=>
  const size=()=>{w=c.clientWidth;h=c.clientHeight;const say=sec.querySelector('.say');free=say.offsetTop+say.parentElement.offsetTop;A?.size(w,h,Math.min(devicePixelRatio||1,light?1.5:2,Math.sqrt(2.6e6/(w*h))));wake()}
  watch(sec,async v=>{if(!v||started)return;started=true;try{const{createStage}=await import('/stage.js?v=1');A=createStage(c,{arm:'/media/arm.webp'});if(!A)throw 0;await A.load('arm');new ResizeObserver(size).observe(c);size();drawArm=draw}catch(e){document.body.classList.add('no-gl')}},'120% 0px')
  function draw(T,dt){const t=T%4.6,mine=hovers&&T-touched<1.8,signal=calm?.5:mine?clamp((.75-py)/1.4):sm(.25,.55,t)*(1-sm(2.3,2.7,t)),want=calm?.6:mine?clamp((.75-py)/1.4):sm(.45,1.75,t)*(1-sm(2.45,3.9,t));con+=(want-con)*(calm?1:1-Math.exp(-dt*(mine?7:16)));tapeT+=dt*45;while(tapeT>=1){tapeT--;tape.copyWithin(0,1);tape[149]=(.05+signal*.95)*(.18+.82*Math.random())}
-  A.clear(INK);const p=portrait.matches,lo=p?free-6:h*.98,Z=Math.min((lo-64)/1.1,w*(p?1.02:.56)),top=(64+lo)/2-Z*.77;A.quad('arm',[w-Z*.5+4,top+Z*.675],[Z*.55,Z*.675],0,'arm',{uC1:con,uA:1,uPulse:calm||mine?-2:sm(.1,.75,t)*1.5-.2});tr(150,i=>tape[i],'#3fdc8b')}
+  A.clear(INK);const p=portrait.matches,lo=p?free-6:h*.98,Z=Math.min((lo-64)/1.1,p?(w-16)*.96:w*.56),top=(64+lo)/2-Z*.77;A.quad('arm',[w-Z*.5+4,top+Z*.675],[Z*.55,Z*.675],0,'arm',{uC1:con,uA:1,uPulse:calm||mine?-2:sm(.1,.75,t)*1.5-.2});tr(150,i=>tape[i],'#3fdc8b')}
  onscreen(sec);jobs.push({el:sec,draw:(T,dt)=>drawArm?.(T,dt)})}
 
 /* ---------- Zone Mode's voice ---------- */
@@ -98,6 +98,14 @@ const talk=$('#zone-mode');{const c=$('#wave'),d=lines(c);let v=0;onscreen(c);jo
  let odd=0;const draw=T=>{if(odd++%2)return;const ct=calm?0:((T*.42)%5.2)-2.6;for(let j=0;j<h;j++){const r=(j-h/2+.5)/h*1.5,u=r*r*sn*sn;for(let i=0;i<w;i++){const b=-((i-w/2)/w*6*.9*cs-ct*cs),re=u+a0*a0-b*b,q=2*a0*b,m=Math.hypot(re,q),R=Math.sqrt(m),re2=Math.sqrt((m+re)/2),v=clamp(Math.pow(a0*re2/(R*R+1e-9),.62)*1.05),k=(v*255|0)*3,o=(j*w+i)*4;im.data[o]=lut[k];im.data[o+1]=lut[k+1];im.data[o+2]=lut[k+2];im.data[o+3]=255}}x.putImageData(im,0,0)}
  onscreen(c);jobs.push({el:c,draw})}
 
+/* ---------- VitaVest: breathing, a pause, the vest answers, breathing again. Drawn, not recorded. ---------- */
+{const c=$('#breath'),x=c.getContext('2d'),L=11;let w=0,h=0;new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);w=c.clientWidth;h=c.clientHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);wake()}).observe(c)
+ const breath=t=>{t=((t%L)+L)%L;const on=1-sm(4.2,4.9,t)+sm(7.3,8.3,t);return Math.sin(t*Math.PI*12/L)*on*(.92+.08*Math.sin(t*Math.PI*4/L))},help=t=>{t=((t%L)+L)%L;return sm(5.7,5.9,t)*(1-sm(7.5,7.8,t))}
+ onscreen(c);jobs.push({el:c,draw(T){if(!w)return;x.clearRect(0,0,w,h);const span=Math.max(6,w/62),now=calm?8.6:T,X=t=>w*.9-(now-t)/span*w*.9,A=h*.2,m=h*.52;x.lineCap=x.lineJoin='round'
+  x.strokeStyle='#d92f24';x.lineWidth=3;x.beginPath();for(let t=Math.ceil((now-span)*5)/5;t<now;t+=.2){const q=help(t);if(q>.1){const l=A*(.55+.35*Math.abs(Math.sin(t*9)))*q;x.moveTo(X(t),m-l);x.lineTo(X(t),m+l)}}x.stroke()
+  x.strokeStyle='#0d131d';x.lineWidth=2.5;x.beginPath();for(let i=0;i<=w*.9;i+=2){const t=now-(w*.9-i)/(w*.9)*span;i?x.lineTo(i,m-breath(t)*A):x.moveTo(i,m-breath(t)*A)}x.stroke()
+  x.fillStyle=help(now)>.1?'#d92f24':'#0d131d';x.beginPath();x.arc(w*.9,m-breath(now)*A,6,0,7);x.fill()}})}
+
 /* ---------- line figures that answer the pointer ---------- */
 {const box=$('#projects');let done=false;watch(box,v=>{if(v&&!done){done=true;import('/hair.js?v=1').then(m=>document.querySelectorAll('[data-hair]').forEach(e=>{const f=m.figure(e,e.dataset.hair,{calm,hovers});onscreen(e);jobs.push({el:e,draw:f});wake()})).catch(console.error)}},'60% 0px')}
 
@@ -105,44 +113,112 @@ const talk=$('#zone-mode');{const c=$('#wave'),d=lines(c);let v=0;onscreen(c);jo
 {const meta=$('meta[name=theme-color]');document.querySelectorAll('main>section').forEach(p=>watch(p,v=>{if(!v)return;const l=p.classList.contains('light');document.body.dataset.at=l?'light':p===theatre||p===bye?'top':'dark';meta.content=l?'#eceff3':'#080b11'},'-28px 0px -'+Math.max(0,innerHeight-60)+'px'));}
 const seenOnce=(e,f)=>watch(e,f,'-35% 0px -30%')
 
-/* Zone Mode: talk to it */
-let sets=[],mine=false,intro=false,rec=null;const heard=$('#heard'),list=$('#sets'),mic=$('#mic'),wait=ms=>new Promise(r=>setTimeout(r,ms))
-function paint(fresh){list.textContent='';sets.slice(-4).forEach((s,i,a)=>{const li=document.createElement('li');for(const t of[s.name,s.lb+' lb','× '+s.reps]){const e=document.createElement('span');e.textContent=t;li.append(e)}if(fresh&&i===a.length-1)li.className='new';list.append(li)})}
-function say(t){const r=command(t,sets);if(!r){heard.textContent='Heard “'+t.slice(0,60)+'”. Try “bench 135 for 8”.';return false}sets=r.sets;paint(true);return r}
-async function zoneIntro(){if(intro||mine)return;intro=true;for(const t of['Bench 135 for 8','Make it 140','Same again','RDL 150 for 5']){await wait(calm?0:500);if(mine)return;state.voice=1;if(calm)heard.textContent='“'+t+'”';else for(let i=1;i<=t.length;i++){if(mine)return;heard.textContent='“'+t.slice(0,i);await wait(46)}heard.textContent='“'+t+'”';state.voice=0;await wait(calm?0:260);if(mine)return;say(t);await wait(calm?0:650)}if(!mine)heard.textContent='Your turn. Say a set.'}
-function hush(){const r=rec;rec=null;clearTimeout(mic.done);if(r)try{r.abort()}catch{}state.voice=0;mic.setAttribute('aria-pressed','false');mic.textContent='Talk to it'}
-const claim=()=>{if(!mine){mine=true;state.voice=0;if(!sets.length)paint()}}
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){mic.hidden=true;$('#micnote').textContent='This browser can’t listen, so tap one of these instead.'}
-mic.onclick=()=>{claim();if(rec){try{rec.stop()}catch{hush()}return}rec=new SR;rec.lang='en-US';rec.interimResults=true;let final='',latest='';const me=rec
- rec.onstart=()=>{mic.setAttribute('aria-pressed','true');mic.textContent='Listening…';heard.textContent='Try “bench 135 for 8”'}
- rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)final=t}latest=t;clearTimeout(mic.done);mic.done=setTimeout(()=>{if(rec===me)try{me.stop()}catch{}},1500);state.voice=1;heard.textContent='“'+t.trim()+'”';clearTimeout(mic.q);mic.q=setTimeout(()=>state.voice=.12,260)}
- rec.onerror=e=>{if(rec!==me)return;heard.textContent={'not-allowed':'The mic is blocked. Tap a phrase below instead.','no-speech':'I didn’t hear anything. Try again?',network:'Speech needs a connection. Tap a phrase below instead.'}[e.error]||heard.textContent}
- rec.onend=()=>{if(rec!==me)return;hush();const t=(final||latest).trim();if(t)say(t)};try{rec.start()}catch{hush()}}
-document.querySelectorAll('[data-say]').forEach(b=>b.onclick=async()=>{claim();hush();const t=b.dataset.say;heard.textContent='“'+t+'”';state.voice=1;await wait(calm?0:420);state.voice=0;if(!say(t)&&!sets.length)heard.textContent='Log a set first, like “bench 135 for 8”.'})
+/* an iPhone Duo that unfolds the first time you reach it */
+const unfold=async d=>{if(!d.classList.contains('open')){d.classList.add('open');await wait(calm?0:1250)}d.classList.add('flat')}
 
-/* Teardown: photograph a barcode */
-const found=$('#found'),status=$('#tearstatus');let tearRun=0,tearSeen=false
-function show(fill,shot){found.classList.toggle('shot',!!shot);found.textContent='';fill(found);found.classList.add('on');scanning(false)}
-const scanning=on=>$('#handset').classList.toggle('scanning',on)
-function rescan(){found.classList.remove('on');scanning(true)}
-const sample=el=>{const i=new Image;i.src='/media/teardown-screen.webp';i.alt='Teardown’s result for a plain nonfat Greek yogurt: a score of 100, with ingredients, nutrition, allergens and claims';el.append(i)}
-async function tearIntro(){if(tearSeen)return;tearSeen=true;const r=++tearRun;rescan();await wait(calm?0:2600);if(r===tearRun)show(sample,true)}
-$('#sample').onclick=async()=>{const r=++tearRun;tearSeen=true;status.textContent='Scanning the sample…';rescan();await wait(calm?0:1700);if(r===tearRun){show(sample,true);status.textContent='This is a real screen from the app.'}}
-const el=(t,x,p)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p?.append(e);return e}
+/* Turn the phone, or open and close a real Duo: stay on what you were looking at, and the Duo on the page does what the one in your hand did */
+{let at=null,t=0,w=innerWidth,hand=0;/* only your own scrolling moves the bookmark, never the jump a new width causes */for(const n of['touchstart','touchmove','touchend','wheel','keydown','pointerdown'])addEventListener(n,()=>hand=performance.now(),{passive:true,capture:true});const mid=()=>{const e=document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('.duo,article,#apps li,.bento li,.record li,.jobs li,main>section');if(e){const r=e.getBoundingClientRect();at={e,k:(innerHeight/2-r.top)/r.height}}}
+ const stay=()=>{if(!at?.e.isConnected)return;const r=at.e.getBoundingClientRect(),duo=at.e.classList.contains('duo');scrollBy({top:r.top+r.height*(duo?.5:at.k)-innerHeight/2-(duo?document.querySelector('.bar').offsetHeight/2:0),behavior:'instant'})}
+ addEventListener('scroll',()=>{if(innerWidth!==w||performance.now()-hand>5000)return;clearTimeout(t);t=setTimeout(()=>innerWidth===w&&mid(),120)},{passive:true});setTimeout(mid,1200)
+ addEventListener('resize',()=>{if(innerWidth===w)return;const was=w;w=innerWidth;clearTimeout(t);const now=performance.now();hand=Math.min(hand,now-5001);stay();for(const ms of[30,200,500,1000,1800])setTimeout(()=>hand<now&&stay(),ms)
+  if(calm||(was>600)===(w>600))return;const wide=w>600;document.querySelectorAll('.duo.open').forEach(d=>{const c=!wide&&d.id==='handset'?'shutting':wide?'opening':'';if(!c)return;d.classList.remove('shutting','opening');d.offsetWidth;d.classList.add(c);setTimeout(()=>d.classList.remove(c),1100)})})}
+
+/* Zone Mode: the app's own pile. Real cards from its home screen fall in, and every set you say drops on top. */
+let zoneOn=false,sets=[],mine=false,intro=false,rec=null,pit=null,cards=[];const heard=$('#heard'),ask=$('#ask'),list=$('#sets'),well=$('#pit'),mic=$('#mic'),wait=ms=>new Promise(r=>setTimeout(r,ms)),HELLO=ask.textContent
+const label=(n,a,b)=>{n.innerHTML='<svg viewBox="0 0 80 26" aria-hidden="true"><path d="M2 13h9M69 13h9M11 7h4v12h-4zM15 4h4v18h-4zM19 1h5v24h-5zM56 1h5v24h-5zM61 4h4v18h-4zM65 7h4v12h-4z"/><path class="bar" d="M24 13h32"/></svg>';for(const[t,x]of[['b',b],['span',a]]){const e=document.createElement(t);e.textContent=x;n.append(e)}},asText=s=>[s.name,s.lb+' lb × '+s.reps]
+const pitReady=import('/fall.js?v=6').then(m=>{pit=m.createPit(well);jobs.push({el:well,draw(T,dt){pit.draw(T,dt);/* throwing cards about never costs you any: one stuck above the box is pressed in and the rest make room */over=pit.blocked?over+dt:0;if(over>1.2){over=0;pit.letIn()}}});onscreen(well);new ResizeObserver(()=>{if(pit.bodies.length){trim();wake()}}).observe(well)}).catch(console.error)
+let over=0;const extras=[]
+const shed=()=>{const old=extras.shift()||(cards.length>1?cards.shift():null);if(!old)return;pit.drop(old);old.classList.add('gone');setTimeout(()=>old.remove(),260)}
+function trim(){while(pit.full>.72&&cards.length+extras.length>3)shed()}
+let lane=.5;function toss(n){lane=(lane+.382)%1;pit.add(n,.12+lane*.76,(Math.random()-.5)*1.3);if(calm)pit.settle();trim();stacked();wake()}
+function paint(prev){if(!pit)return;const add=sets.length-prev.length
+ if(add>0){const li=document.createElement('li');li.className='card mine';label(li,...asText(sets[sets.length-1]));list.append(li);cards.push(li);toss(li)}
+ else if(add<0){const li=cards.pop();if(li){pit.drop(li);li.classList.add('gone');setTimeout(()=>li.remove(),260)}}
+ else if(sets.length){const li=cards[cards.length-1];if(li){label(li,...asText(sets[sets.length-1]));pit.resize(li);pit.bump(li);if(calm)pit.settle()}}wake()}
+function say(t){const r=command(t,sets);if(!r){ask.textContent='I didn’t catch a set.';heard.textContent='Heard “'+t.slice(0,60)+'”. Try “bench 135 for 8”.';return false}const prev=sets;sets=r.sets;paint(prev);heard.textContent=r.say+'.';return r}
+const PILE=['/media/cards/pull-big.webp','/media/cards/push-list.webp','/media/cards/map.webp','/media/cards/legs-big.webp','/media/cards/push-bars.webp','/media/cards/pull-22.webp','/media/cards/pull-list.webp','/media/cards/evening.webp','/media/cards/push-nov.webp','/media/cards/pull-nov.webp','/media/cards/legs-fri.webp','/media/cards/push-mon.webp','/media/cards/legs-bars.webp','/media/cards/evening-2.webp','/media/cards/pull-dec.webp','/media/cards/evening-3.webp','/media/cards/legs-big.webp','/media/cards/push-bars.webp','/media/cards/pull-list.webp','/media/cards/pull-big.webp','/media/cards/map.webp','/media/cards/push-list.webp']
+async function zoneIntro(){if(intro)return;intro=true;await pitReady;if(!pit)return
+ const imgs=await Promise.all(PILE.map(u=>{const i=new Image;i.src=u;i.alt='';i.draggable=false;i.className='card real';return i.decode().then(()=>i,()=>null)}));await unfold($('#zduo'))
+ for(const d of imgs){if(!d)continue;well.append(d);if(pit.full+d.offsetWidth*d.offsetHeight/(well.clientWidth*well.clientHeight)>(well.clientWidth<420?.48:.56)){d.remove();continue}extras.push(d);toss(d);if(!calm)await wait(120)}
+ for(const t of['Bench 135 for 8','Make it 140','RDL 150 for 5']){await wait(calm?0:900);if(mine)return;state.voice=1;if(calm)ask.textContent='“'+t+'”';else for(let i=1;i<=t.length;i++){if(mine)return;ask.textContent='“'+t.slice(0,i);await wait(46)}ask.textContent='“'+t+'”';state.voice=0;await wait(calm?0:260);if(mine)return;say(t)}
+ await wait(calm?0:1500);if(!mine){ask.textContent=HELLO;heard.textContent=SR?'Tap the mic and say “bench 135 for 8”.':'Tap a phrase to log it.'}
+ while(!calm&&!mine){await wait(7000);if(!mine&&zoneOn&&!document.hidden){pit.scatter();wake()}}}
+const toggle=$('#pilewall'),blow=async()=>{claim();hush();await pitReady;if(!pit)return;pit.scatter();stacked();if(calm)pit.settle();wake()},stacked=()=>{const w=!!pit?.walled;toggle.setAttribute('aria-label',w?'Show as pile':'Show side by side');toggle.classList.toggle('on',w)}
+$('#shake').onclick=$('#blow').onclick=blow
+toggle.onclick=async()=>{claim();hush();await pitReady;if(!pit?.bodies.length)return;pit.wall();stacked();if(calm)pit.settle();wake()}
+function hush(){const r=rec;rec=null;clearTimeout(mic.done);if(r)try{r.abort()}catch{}state.voice=0;mic.setAttribute('aria-pressed','false')}
+const claim=()=>{mine=true;state.voice=0}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){mic.hidden=true;heard.textContent='Tap a phrase to log it.';$('#micnote').textContent='This browser can’t listen, so tap a phrase instead.'}
+mic.onclick=()=>{claim();if(rec){try{rec.stop()}catch{hush()}return}rec=new SR;rec.lang='en-US';rec.interimResults=true;let final='',latest='',failed=false;const me=rec
+ rec.onstart=()=>{mic.setAttribute('aria-pressed','true');ask.textContent='Listening…';heard.textContent='Say “bench 135 for 8”.'}
+ rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)final=t}latest=t;clearTimeout(mic.done);mic.done=setTimeout(()=>{if(rec===me)try{me.stop()}catch{}},1500);state.voice=1;ask.textContent='“'+t.trim()+'”';clearTimeout(mic.q);mic.q=setTimeout(()=>state.voice=.12,260)}
+ rec.onerror=e=>{if(rec!==me)return;const m={'not-allowed':'The mic is blocked. Tap a phrase below instead.','service-not-allowed':'This browser won’t let pages listen. Tap a phrase below instead.','audio-capture':'I can’t find a mic. Tap a phrase below instead.','no-speech':'I didn’t hear anything. Try again?',network:'Speech needs a connection. Tap a phrase below instead.'}[e.error];if(m){failed=true;ask.textContent=HELLO;heard.textContent=m}}
+ rec.onend=()=>{if(rec!==me)return;hush();const t=(final||latest).trim();if(t)say(t);else if(!failed){ask.textContent=HELLO;heard.textContent='I didn’t hear anything. Try again?'}};try{rec.start()}catch{hush()}}
+document.querySelectorAll('[data-say]').forEach(b=>b.onclick=async()=>{claim();hush();await pitReady;const t=b.dataset.say;ask.textContent='“'+t+'”';state.voice=1;await wait(calm?0:320);state.voice=0;if(!command(t,sets)&&!sets.length)heard.textContent='Log a set first, like “Squat 225 for 5”.';else say(t)})
+
+/* Teardown, working like the app: aim, the parts fly out, tap a part, open what's inside it. The data is the app's own library (build/teardown_data.py). */
+const phone=$('#handset'),found=$('#found'),sheet=$('#sheet'),veil=$('#veil'),out=$('#out'),homeview=$('#tearhome'),status=$('#tearstatus'),shelf=[...document.querySelectorAll('[data-pick]')];let tearRun=0,tearSeen=false,tearMine=false,tearOn=false,trail=[],D=null,from=null
+const library=()=>D?Promise.resolve(D):fetch('/teardown.json').then(r=>r.json()).then(j=>D=j)
+const el=(t,x,p,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;p?.append(e);return e}
+const LOOK={human:'/media/human.webp',lamp:'/media/lamp.webp'},ORDER=['yogurt','human','lamp','cola']
+const ICON={Muscle:'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12','Body fat':'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 1-3 0-6 2-9z',Organs:'M12 4v8M12 10c-2 1-3 2-3 5v3c0 2-6 3-6-1 0-4 2-9 4-9 1 0 2 1 2 3M12 10c2 1 3 2 3 5v3c0 2 6 3 6-1 0-4-2-9-4-9-1 0-2 1-2 3',Blood:'M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z',Brain:'M12 5a3 3 0 0 0-5 1 3 3 0 0 0-3 4 3 3 0 0 0 0 5 3 3 0 0 0 4 3 3 3 0 0 0 4 1zM12 5a3 3 0 0 1 5 1 3 3 0 0 1 3 4 3 3 0 0 1 0 5 3 3 0 0 1-4 3 3 3 0 0 1-4 1z','Hair and nails':'M4 6h16v4H4zM5 10v8M8 10v8M11 10v8M14 10v8M17 10v8M19.5 10v8',Skin:'M7 12V6a1.5 1.5 0 0 1 3 0v5V4.500a1.5 1.5 0 0 1 3 0V11V5.500a1.5 1.5 0 0 1 3 0V12V8.500a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-11 3l-4-5a1.5 1.5 0 0 1 3-1z',Ingredients:'M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8',Nutrition:'M12 3a9 9 0 1 0 9 9h-9zM15 3a7 7 0 0 1 6 6h-6z',Allergens:'M12 4 2.5 20h19zM12 10v5M12 17.500v.5',Additives:'M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.5 2h11a1.5 1.5 0 0 0 1.5-2L14 9V3M8 15h8',Claims:'M12 3l2.5 2 3-.5 1 3 2.5 2-1 2.5 1 2.5-2.5 2-1 3-3-.5-2.5 2-2.5-2-3 .5-1-3L3 14.5 4 12 3 9.500l2.5-2 1-3 3 .5zM8.5 12l2.5 2.5 4.5-5'},CUBE='M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.5 8-4.500M12 12v9'
+const icon=(n,p)=>{const s=el('span',null,p,'icon');s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICON[n]||CUBE)+'"/></svg>'}
+const pic=(id,p)=>{const i=new Image;i.src=typeof id==='number'?D.photos[id]:id;i.alt='';i.decoding='async';p.append(i);return i}
+/* the app's rule for which photo fits a name on a pack: the thing itself comes last, and "gluten-free" never shows gluten */
+function photo(raw){const w=raw.replace(/\([^)]*\)?/g,' ').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);if(!w.length||w.some(x=>/^(free|no|without|non|zero)$/.test(x)))return 0
+ for(let n=Math.min(4,w.length);n;n--)for(let i=w.length-n;i>=0;i--){const p=w.slice(i,i+n).join(' ');for(const f of[p,p.replace(/ies$/,'y'),p.replace(/es$/,''),p.replace(/s$/,''),p+'s'])if(D.names[f])return D.names[f]}return 0}
+const strip=(p)=>{if(p.name==='Claims')return[];if(p.photo)return[p.photo];const o=[];for(const i of p.items)if(i[2]&&!o.includes(i[2])&&o.length<3)o.push(i[2]);return o}
+/* a label, in the app's own order */
+const fromLabel=(o)=>({title:o.name,img:o.img,line:o.line,fit:o.fit,foot:o.foot,parts:[['Ingredients',o.ing?.length+' listed, biggest first',o.ing],['Nutrition',o.kcal+' kcal per 100\u00a0g',o.nut],['Allergens','Declared on the label',o.all],['Additives',o.add?.length+' found',o.add],['Claims','What the pack says',o.claims]].filter(p=>p[2]?.length).map(([name,what,items])=>({name,what,tag:items.length+' inside',items}))})
+/* anything in the library */
+const PEOPLE=/^(Muscle|Body fat|Organs|Blood|Brain|Hair and nails|Skin)$/
+function entry(i,k){const[name,what,note,kids]=D.entries[i];return{title:k==='lamp'?'Lamp':name,img:LOOK[k]||photo(name)||null,line:what,foot:note||'What a typical one is made of. Yours may differ.',parts:(kids.length?kids:[[name,'',0,-1]]).slice(0,8).map(([n,tag,ph,e])=>{const own=D.entries[e],items=own?.[3].length?own[3]:[[n,tag,ph,-1]];return{name:n,what:own?.[1]||'',tag:tag||items.length+' inside',photo:ph,person:PEOPLE.test(n),items}})}}
+const thing=k=>{const f=D.foods[k];return f?fromLabel({...f,img:f.pic,line:'',fit:f,foot:'A typical label, not one brand. Always check the pack for allergies.'}):entry(D.roots[k],k)}
+const show=v=>{phone.dataset.view=v;homeview.inert=v!=='home';found.inert=v!=='page';out.inert=v!=='page';if(v!=='page')closeSheet()}
+function closeSheet(){const was=sheet.classList.contains('up');sheet.classList.remove('up');veil.classList.remove('up');sheet.inert=true;if(phone.dataset.view==='page')found.inert=out.inert=false;if(was&&from?.isConnected&&sheet.contains(document.activeElement))from.focus({preventScroll:true});from=null}
+function openSheet(p,b,auto){sheet.textContent='';sheet.scrollTop=0;el('i',null,sheet,'grab');el('h4',p.name,sheet);if(p.what)el('p',p.what,sheet);const ul=el('ul',null,sheet)
+ for(const[n,amount,ph,e]of p.items){const deep=D.entries[e]?.[3].length>0,li=el('li',null,ul),r=el(deep?'button':'div',null,li,'item'),t=el('span',null,r,'thumb');if(ph&&p.name!=='Claims')pic(ph,t);else icon(p.name,t);const w=el('span',null,r,'words2');el('b',n,w);if(D.entries[e]?.[1])el('span',D.entries[e][1],w);if(amount)el('em',amount,r);if(deep){r.type='button';el('i','›',r,'go').setAttribute('aria-hidden','true');r.onclick=()=>push(entry(e))}}
+ from=b;sheet.setAttribute('aria-label',p.name);sheet.inert=false;sheet.classList.add('up');veil.classList.add('up');found.inert=out.inert=true;if(!auto)sheet.focus({preventScroll:true})}
+function push(t){trail.push(t);closeSheet();draw(t)}
+function back(){trail.pop();if(trail.length)draw(trail[trail.length-1]);else{press('');show('home')}}
+/* parts fly out of the photo to both sides on dashed lines */
+function draw(t){found.textContent='';const rows=Math.ceil(t.parts.length/2);phone.style.setProperty('--rows',Math.max(2,rows));found.dataset.rows=rows
+ if(trail.length>1)el('p',trail.slice(-3).map(x=>x.title).join(' › '),found,'trail')
+ const s=el('div',null,found,'stage'),right=Math.floor(t.parts.length/2),y=i=>((i>>1)+.5)/Math.max(1,i%2?right:rows)*100
+ s.insertAdjacentHTML('beforeend','<svg class="leads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="'+t.parts.map((_,i)=>'M50 50L'+(i%2?70:30)+' '+y(i)).join('')+'"/></svg>')
+ const c=el('div',null,s,'core');if(t.img)pic(t.img,c);else icon('',c)
+ t.parts.forEach((p,i)=>{const b=el('button',null,s,'part');b.type='button';b.style.top=y(i)+'%';b.style.setProperty('--dy',50-y(i));b.style.animationDelay=calm?'0s':.2+i*.06+'s';if(i%2)b.classList.add('r');const st=el('span',null,b,'strip2'),im=p.person?[]:strip(p);if(im.length)im.forEach(x=>pic(x,st));else icon(p.name,st);el('b',p.name,b);if(p.what)el('span',p.what,b,'what');el('i',p.tag,b);b.setAttribute('aria-label',p.name+'. '+p.what+'. '+p.tag);b.onclick=()=>openSheet(p,b)})
+ const e=el('div',null,found,'about2');el('h4',t.title,e);if(t.line)el('p',t.line,e)
+ if(t.fit){const f=el('div',null,e,'fit '+t.fit.verdict);f.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="'+t.fit.score+' 100"/><text x="20" y="24.8">'+t.fit.score+'</text></svg>';const w=el('div',null,f);el('b',{best:'Great choice',good:'Good choice',ok:'Okay',avoid:'Skip'}[t.fit.verdict],w);el('span',t.fit.why,w)}
+ el('small',t.foot,e);out.classList.toggle('back',trail.length>1);out.setAttribute('aria-label',trail.length>1?'Back':'Close');show('page')}
+const press=k=>shelf.forEach(b=>b.setAttribute('aria-pressed',b.dataset.pick===k))
+function rescan(img){phone.classList.toggle('bars',!img);if(img)$('#subject').src=img;show('aim')}
+const late=r=>r!==tearRun
+async function take(k,auto){const r=++tearRun;tearSeen=true;if(!auto)tearMine=true;try{await library()}catch{status.textContent='That didn’t load. Check your connection and try again.';return}await unfold(phone);if(late(r))return
+ const t=thing(k);press(k);rescan(typeof t.img==='number'?D.photos[t.img]:t.img);if(!auto)status.textContent='Taking it apart…';await wait(calm?0:auto?1300:850);if(late(r))return;trail=[t];draw(t);if(!auto)status.textContent='Tap a part to see what’s inside it.'}
+let nextUp=1;const start=k=>{if(k==='next')k=ORDER[nextUp++%ORDER.length];take(k)}
+shelf.forEach(b=>b.onclick=()=>{const p=b.parentElement;p.scrollTo({left:b.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:calm?'auto':'smooth'});start(b.dataset.pick)})
+phone.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>start(b.dataset.open));out.onclick=back;veil.onclick=closeSheet
+phone.addEventListener('pointerdown',()=>{if(!tearMine){tearMine=true;tearRun++}},true);phone.addEventListener('keydown',e=>{tearMine=true;if(e.key==='Escape')sheet.classList.contains('up')?closeSheet():phone.dataset.view==='page'&&back()})
+/* real labels: the same parts, from Open Food Facts */
+const tidy=t=>{t=t.replace(/^[a-z]{2}:/,'').replace(/-/g,' ');return t.charAt(0).toUpperCase()+t.slice(1)},num=v=>+v.toFixed(1)
+const known=t=>{const c=t.replace(/^en:/,'').toLowerCase();return D.additives[c]||D.additives[c.replace(/[ivx]+$/,'')]||c.toUpperCase()}
+function real(p){const n=p.nutriments||{},it=t=>[t,'',photo(t),-1],tags=(a,f)=>(a||[]).filter(x=>/^en:/.test(x)).map(f).slice(0,12),nut=[['Protein','proteins'],['Sugar','sugars'],['Fat','fat'],['Saturated fat','saturated-fat'],['Fibre','fiber'],['Salt','salt']].filter(([,k])=>typeof n[k+'_100g']==='number').map(([a,k])=>[a,num(n[k+'_100g'])+' g',photo(a),-1])
+ const ing=(p.ingredients||[]).map(i=>(/^en:(?!e\d)/.test(i.id||'')?tidy(i.id):(i.text||'').replace(/[_*]/g,'').trim())).filter(Boolean).map(t=>it(t.charAt(0).toUpperCase()+t.slice(1,60)))
+ return fromLabel({name:p.product_name,img:/^https:\/\/images\.openfoodfacts\.org\//.test(p.image_front_small_url||'')?p.image_front_small_url:null,kcal:typeof n['energy-kcal_100g']==='number'?num(n['energy-kcal_100g']):'—',ing,nut,all:tags(p.allergens_tags,t=>it(tidy(t))),add:tags(p.additives_tags,t=>it(known(t))),claims:tags(p.labels_tags,t=>[tidy(t),'',0,-1]),line:[p.quantity,/^[a-e]$/.test(p.nutriscore_grade||'')&&'Nutri-Score '+p.nutriscore_grade.toUpperCase(),/^[1-4]$/.test(p.nova_group)&&'processing level '+p.nova_group+' of 4'].filter(Boolean).join(' · '),foot:'From Open Food Facts (ODbL). Check the pack for allergies.'})}
 async function pixels(file){const b=await createImageBitmap(file),k=Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,c.width,c.height);b.close?.();return[c,x.getImageData(0,0,c.width,c.height)]}
-$('#snap').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;const r=++tearRun;tearSeen=true;rescan();status.textContent='Reading the barcode on your device…';const t0=performance.now()
+async function lookup(code,r){status.textContent='Looking up '+code+'…'
+ const[q]=await Promise.all([fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,quantity,image_front_small_url,nutriscore_grade,nova_group,ingredients,nutriments,allergens_tags,additives_tags,labels_tags',{signal:AbortSignal.timeout?.(12000)}),library()]),j=q.status===404?{}:await q.json();if(late(r))return
+ const t=j.product?.product_name&&real(j.product);if(!t){show('home');status.textContent='I read '+code+', but it isn’t in Open Food Facts. Try another product.';return}
+ if(!t.parts.length){show('home');status.textContent='I found '+t.title+', but nobody has typed in its label yet.';return}
+ trail=[t];draw(t);status.textContent='Found it. Tap a part to see what’s inside it.'}
+$('#snap').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;const r=++tearRun;tearSeen=tearMine=true;await unfold(phone);press('');rescan();status.textContent='Reading the barcode on your device…';const t0=performance.now()
  try{const[c,d]=await pixels(file);let code=null;if('BarcodeDetector'in window)try{code=(await new BarcodeDetector({formats:['ean_13','upc_a','ean_8']}).detect(c))[0]?.rawValue||null}catch{}
   code=code||readBarcode(d);await wait(Math.max(0,900-(performance.now()-t0)));if(r!==tearRun)return
-  if(!/^\d{8,14}$/.test(code||'')){scanning(false);status.textContent='I couldn’t find a barcode. Fill the frame with it, hold steady and try again.';return}
-  status.textContent='Looking up '+code+'…'
-  const q=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,image_front_small_url,nutriscore_grade,nova_group,additives_n,ingredients_n,nutriments',{signal:AbortSignal.timeout?.(12000)}),j=q.status===404?{}:await q.json();if(r!==tearRun)return
-  if(!j.product?.product_name){scanning(false);status.textContent='I read '+code+', but it isn’t in Open Food Facts. Try another product.';return}
-  const p=j.product,n=p.nutriments||{},g=x=>typeof x==='number'?+x.toFixed(1)+' g':null
-  show(o=>{const h=el('div',null,o);h.className='prod';if(/^https:\/\/images\.openfoodfacts\.org\//.test(p.image_front_small_url||'')){const i=el('img',null,h);i.src=p.image_front_small_url;i.alt=''}const t=el('div',null,h);el('b',p.product_name,t);el('span',p.brands||'',t)
-   const dl=el('dl',null,o);dl.className='facts';for(const[a,b]of[['Nutri-Score',/^[a-e]$/.test(p.nutriscore_grade||'')?p.nutriscore_grade.toUpperCase():null],['Ingredients',p.ingredients_n],['Additives',p.additives_n],['Sugar per 100 g',g(n.sugars_100g)],['Protein per 100 g',g(n.proteins_100g)],['Salt per 100 g',g(n.salt_100g)]])if(b!=null){const x=el('div',null,dl);el('dt',a,x);el('dd',b,x)}
-   el('small','Product data from Open Food Facts, which volunteers fill in.',o)});status.textContent='Found it.'
- }catch(err){if(r===tearRun){scanning(false);status.textContent='That lookup didn’t work. Check your connection, or try the sample.'}}}
-
+  if(!/^\d{8,14}$/.test(code||'')){show('home');status.textContent='I couldn’t find a barcode. Fill the frame with it, hold steady and try again.';return}
+  await lookup(code,r)
+ }catch(err){if(r===tearRun){show('home');status.textContent='That lookup didn’t work. Check your connection, or pick something above.'}}}
+if(location.hostname==='localhost')Object.assign(window,{pitOf:()=>pit,lookup:c=>{rescan();return lookup(c,++tearRun)}})
 
 /* the barcode on the phone */
 {const c=encode('5901234123457'),v=$('#code');let i=0;while(i<95){let n=1;while(c[i+n]===c[i])n++;if(c[i]==='1'){const r=document.createElementNS('http://www.w3.org/2000/svg','rect');for(const[k,x]of[['x',i],['width',n],['height',44]])r.setAttribute(k,x);v.append(r)}i+=n}}
@@ -150,4 +226,13 @@ $('#snap').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(
 
 /* start */
 {const start=document.body.dataset.start,back=performance.getEntriesByType('navigation').some(n=>n.type==='back_forward'||n.type==='reload'),to=location.hash?location.hash.slice(1):start&&!back?start:'';if(to)document.getElementById(to)?.scrollIntoView({behavior:'instant'})}
-seenOnce(talk,v=>v?zoneIntro():hush());seenOnce($('#teardown'),v=>v&&tearIntro())
+seenOnce(talk,v=>{zoneOn=v;v?zoneIntro():hush()})
+/* until you touch it, it uses itself: aim, apart, open a part, look inside, next */
+async function browse(){tearSeen=true;await Promise.all([unfold(phone),library().catch(()=>0)]);if(!D||tearMine)return;show('home');await wait(calm?0:1100)
+ const rest=async ms=>{do{await wait(Math.min(ms,500));ms-=500}while((ms>0||!tearOn||document.hidden)&&!tearMine);return tearMine}
+ const press1=async b=>{b.classList.add('tapped');await wait(260);b.classList.remove('tapped')},part=n=>[...found.querySelectorAll('.part')].find(b=>b.querySelector('b').textContent===n),open1=async n=>{const b=part(n);if(!b)return;await press1(b);if(tearMine)return;const p=trail[trail.length-1].parts.find(p=>p.name===n);openSheet(p,b,true)}
+ for(let i=0;!tearMine;i++){const k=ORDER[i%4];await take(k,true);if(calm||tearMine)return;if(await rest(3600))return
+  await open1({yogurt:'Ingredients',human:'Muscle',lamp:'LED light bulb',cola:'Ingredients'}[k]);if(await rest(3400))return
+  if(k==='lamp'||k==='human'){const b=[...sheet.querySelectorAll('button.item')].find(b=>b.querySelector('b').textContent===(k==='lamp'?'Driver board':'Water'));if(b){await press1(b);if(tearMine)return;b.click();if(await rest(3600))return}}
+  closeSheet()}}
+seenOnce($('#teardown'),v=>{tearOn=v;if(v&&!tearSeen)browse()})
